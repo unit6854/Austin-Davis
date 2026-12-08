@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Reveal from '../components/Reveal.jsx';
 import Dateline from '../components/Dateline.jsx';
-import PageBackground from '../components/PageBackground.jsx';
+import PageHead from '../components/PageHead.jsx';
 import PoemSheet from '../components/PoemSheet.jsx';
 import ReturnNote from '../components/ReturnNote.jsx';
 import NotFound from './NotFound.jsx';
@@ -33,24 +33,16 @@ export default function Poem() {
   const next = POEMS[index + 1];
 
   return (
-    <article className="page grain page--scene poems">
-      <PageBackground scene="poems" />
+    <article className="page on-paper grain poems">
+      <PageHead scene="poems" eyebrow="A poem" title={poem.title} />
 
-      <div className="shell page__inner">
-        <Reveal as="p" className="story-page__meta">
-          A poem
-        </Reveal>
-
-        <Reveal as="h1" className="story-page__title" delay={90}>
-          {poem.title}
-        </Reveal>
-
-        {poem.date ? (
-          <Reveal delay={170}>
+      {poem.date ? (
+        <div className="shell page__inner">
+          <Reveal>
             <Dateline iso={poem.date} />
           </Reveal>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
 
       <div className="shell poems__desk" ref={deskRef}>
         <Reveal className="poems__leaf poems__leaf--single" delay={260}>

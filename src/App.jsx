@@ -1,9 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 
 import Navigation from './components/Navigation.jsx';
-import Newsletter from './components/Newsletter.jsx';
-import Footer from './components/Footer.jsx';
+import Closing from './components/Closing.jsx';
 import CopyNote from './components/CopyNote.jsx';
 import PageTransition from './components/PageTransition.jsx';
 
@@ -13,15 +12,20 @@ import Story from './pages/Story.jsx';
 import Poems from './pages/Poems.jsx';
 import Poem from './pages/Poem.jsx';
 import About from './pages/About.jsx';
+import StartHere from './pages/StartHere.jsx';
+import Building from './pages/Building.jsx';
+import Contact from './pages/Contact.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 import { markEntered } from './lib/entrance.js';
 import { initMomentumScroll } from './lib/momentum.js';
 import { initQuoting } from './lib/quote.js';
+import { initLantern } from './lib/lantern.js';
 import { PAGES } from './content/site.js';
 
 export default function App() {
   const location = useLocation();
+  const lantern = useRef(null);
 
   /* Interior pages have no hero to wait for — let them in straight away. */
   useEffect(() => {
@@ -30,6 +34,7 @@ export default function App() {
 
   useEffect(() => initMomentumScroll(), []);
   useEffect(() => initQuoting(), []);
+  useEffect(() => initLantern(lantern.current), []);
 
   return (
     <>
@@ -49,23 +54,36 @@ export default function App() {
                 <Route path="/poems" element={<Poems />} />
                 <Route path="/poems/:slug" element={<Poem />} />
                 <Route path="/about" element={<About />} />
+                <Route path="/start-here" element={<StartHere />} />
+                <Route path="/building" element={<Building />} />
+                <Route path="/contact" element={<Contact />} />
                 <Route path="/stories/:slug" element={<Story />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
 
-              {/* Join the Journey turns with the page it ends. The field gate
-                  belongs to the homepage; every other page is already
-                  standing on a photograph of its own — except About, which
-                  stands on the drawn wall and lays the band on it itself. */}
-              {shown.pathname !== '/about' ? (
-                <Newsletter scene={shown.pathname === '/' ? 'journey' : undefined} />
-              ) : null}
+              {/* How every page ends: one field of dark, torn off the paper
+                  above it, holding the invitation and the sign-off. See
+                  components/Closing.
+
+                  It used to be two bands with two treatments and two joins —
+                  Join the Journey in four different grounds depending on the
+                  route, and a footer carrying its own wall and its own rip cut
+                  from a pair of bitmap masks. The homepage adds who is writing
+                  this at the top of the field; no other page needs the
+                  introduction, because every other page is reached through
+                  one. */}
+              <Closing withAbout={shown.pathname === '/'} />
             </>
           )}
         </PageTransition>
       </main>
 
-      <Footer />
+      {/* The two fixed layers over the whole document. The grain is what keeps
+          a large area of one colour from reading as a large area of one
+          colour; the lantern is a warm pool that follows the cursor at a
+          distance, and does nothing at all on a touch screen. Both inert. */}
+      <div className="film" aria-hidden="true" />
+      <span ref={lantern} className="lantern" aria-hidden="true" />
 
       <CopyNote />
     </>

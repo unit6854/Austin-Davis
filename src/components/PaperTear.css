@@ -1,0 +1,92 @@
+/* ==========================================================================
+   The torn sheet.
+
+   Colour is not set here. A tear belongs to the band it is the top of, and
+   the band hands it four values:
+
+     --tear-paper   the sheet's own face — almost always the band's background
+     --tear-fibre   the paper's core, showing where it frayed. Warmer and
+                    duller than the face: the core of a sheet is never the
+                    same colour as its surface.
+     --tear-crest   the light along the lifted fold
+     --tear-cast    the shadow thrown back onto whatever is behind
+
+   Defaults below are the cream sheet on a photograph, which is the join the
+   site uses most.
+   ========================================================================== */
+
+.tear {
+  --tear-paper: #F4EEE2;
+  --tear-fibre: #E4DAC4;
+  --tear-crest: rgba(255, 253, 248, 0.5);
+  --tear-cast: rgba(14, 10, 6, 0.5);
+
+  position: absolute;
+  left: 0;
+  right: 0;
+  /* It sits ABOVE the band it belongs to and hangs over what is behind, so
+     its own box is pulled up clear of the band's first line. */
+  top: calc(var(--tear-h) * -1 + 1px);
+  height: var(--tear-h);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* a sheet torn along its bottom instead — the same edge, turned over */
+.tear--flip {
+  top: auto;
+  bottom: calc(var(--tear-h) * -1 + 1px);
+  transform: scaleY(-1);
+}
+
+.tear__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* the filters throw well outside the box on purpose */
+  overflow: visible;
+}
+
+.tear__cast {
+  fill: var(--tear-cast);
+  transform: translateY(-3px);
+}
+
+.tear__fringe {
+  fill: none;
+  stroke: var(--tear-fibre);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+
+.tear__sheet { fill: var(--tear-paper); }
+
+.tear__crest {
+  fill: none;
+  stroke: var(--tear-crest);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.7;
+  transform: translateY(0.5px);
+}
+
+/* ---------- the site's own sheet ----------
+   The defaults above are a cream that was mixed before the page itself was
+   paper. Where the torn sheet IS the page — an interior page's writing
+   torn over the photograph at its head — it takes the page's own stock, or
+   the join is a shade off at exactly the place a reader is looking. */
+.tear--sheet {
+  --tear-paper: var(--paper);
+  --tear-fibre: var(--paper-warm);
+}
+
+/* ---------- where the sheet is dark card, not paper ----------
+   A dark sheet's core is lighter than its face, not darker, and it catches
+   much less light along the fold. */
+.tear--card {
+  --tear-paper: #1B120D;
+  --tear-fibre: #3A2A1D;
+  --tear-crest: rgba(231, 190, 124, 0.18);
+  --tear-cast: rgba(6, 4, 2, 0.55);
+}

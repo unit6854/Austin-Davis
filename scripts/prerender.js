@@ -18,11 +18,16 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 const dist = join(root, 'dist');
 
-/* Netlify sets URL to the site's own address at build time. Without it the
-   absolute tags are left out rather than pointed at an invented domain. */
-const SITE = process.env.URL || process.env.DEPLOY_PRIME_URL || '';
+/* Netlify sets URL to the site's own address at build time, and
+   DEPLOY_PRIME_URL to the branch preview's — a preview should name itself in
+   its canonical rather than claim to be the live site, so the preview wins
+   when it is the one being built. The last fallback is the real domain, so a
+   build run anywhere else still writes correct canonicals instead of leaving
+   every page without one. */
+const SITE =
+  process.env.URL || process.env.DEPLOY_PRIME_URL || 'https://austinrdavis.com';
 
-const { ROUTES, IMAGE_WIDTHS, render } = await import(
+const { ROUTES, IMAGE_WIDTHS, render, schemaFor } = await import(
   pathToFileURL(join(root, 'dist-ssr', 'entry-server.js')).href
 );
 
@@ -49,9 +54,27 @@ function headFor({ path, title, description, image }) {
     `<meta property="og:image" content="${escape(absolute(image))}" />`,
     url ? `<meta property="og:url" content="${escape(url)}" />` : '',
     `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta property="og:site_name" content="Austin Davis" />`,
+    `<meta property="og:locale" content="en_US" />`,
+    jsonLdFor({ path, title, description, image }),
   ]
     .filter(Boolean)
     .join('\n    ');
+}
+
+/* What the page is, and who wrote it, in the one form search engines and
+   the answer engines built on them actually parse. It is not executable —
+   the type is application/ld+json — so the site's script-src stays closed.
+   Everything in it is already on the page in English; see entry-server. */
+function jsonLdFor(route) {
+  const site = SITE.replace(/\/$/, '');
+  const graph = schemaFor(route, site);
+  if (!graph?.length) return '';
+
+  const payload = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
+
+  /* `<` cannot appear raw inside a script element, whatever the type */
+  return `<script type="application/ld+json">${payload.replaceAll('<', '\\u003c')}</script>`;
 }
 
 /* Every page used to carry the homepage's image preload, because there was
@@ -60,14 +83,24 @@ function headFor({ path, title, description, image }) {
    a third of a megabyte of road it never puts on screen. */
 const PRELOAD_BLOCK = /\n\s*<link\s+rel="preload"\s+as="image"[\s\S]*?\/>/;
 
-/* `preload` is a base path cut at every width, or `{ href }` for a picture
-   that is served at one size only — the wood on About. */
+/* `preload` is one of three things:
+     a string        a base path cut at every width, `<base>-<w>.webp`
+     { href }        a picture served at one size only
+     { href, srcset} a picture with widths of its own — the hero and the
+                     wood on About, neither of which follows the
+                     -<w>.webp naming
+
+   Whatever comes out has to match what the component will actually ask for,
+   srcset and sizes included, or the browser fetches one file on the preload
+   and a different one when the element arrives — which is slower than not
+   preloading at all. */
 function preloadFor(preload) {
   if (!preload) return '';
 
-  const single = typeof preload === 'object';
-  const srcset = single
-    ? ''
+  const named = typeof preload === 'object';
+  const href = named ? preload.href : `${preload}-1280.webp`;
+  const srcset = named
+    ? preload.srcset
     : IMAGE_WIDTHS.map((w) => `${preload}-${w}.webp ${w}w`).join(', ');
 
   return [
@@ -75,9 +108,9 @@ function preloadFor(preload) {
     '    <link',
     '      rel="preload"',
     '      as="image"',
-    `      href="${single ? preload.href : `${preload}-1280.webp`}"`,
-    single ? '' : `      imagesrcset="${srcset}"`,
-    single ? '' : '      imagesizes="100vw"',
+    `      href="${href}"`,
+    srcset ? `      imagesrcset="${srcset}"` : '',
+    srcset ? '      imagesizes="100vw"' : '',
     '      fetchpriority="high"',
     '    />',
   ]
@@ -134,3 +167,68 @@ for (const route of ROUTES) {
 }
 
 console.log(`prerender: ${written} pages written`);
+
+/* ---------------------------------------------------------------------------
+   The sitemap, from the same list the pages were written from — so a route
+   cannot be added without appearing in it. /404 is left out: it is a page
+   the host serves for addresses that do not exist, not an address itself.
+   --------------------------------------------------------------------------- */
+
+const base = SITE.replace(/\/$/, '');
+
+const sitemap = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...ROUTES.filter((route) => route.path !== '/404').map(
+    (route) => `  <url><loc>${escape(base + route.path)}</loc></url>`,
+  ),
+  '</urlset>',
+  '',
+].join('\n');
+
+writeFileSync(join(dist, 'sitemap.xml'), sitemap);
+console.log('sitemap: written');
+
+/* ---------------------------------------------------------------------------
+   /llms.txt — the same list again, in the plainest form there is.
+
+   An assistant asked about Austin, or asked to find a poem of his, fetches
+   a page and gets a React document with a seasonal background in it. This
+   is the site stated once, in Markdown, from the same ROUTES the pages and
+   the sitemap are written from — so it cannot drift from what is actually
+   published. It says what each address is, in the words already on it.
+
+   Nothing here is private: every line of it is on a public page.
+   --------------------------------------------------------------------------- */
+
+const section = (heading, routes) =>
+  routes.length
+    ? [
+        `## ${heading}`,
+        '',
+        ...routes.map((r) => `- [${r.title.replace(/ — Austin Davis$/, '')}](${base}${r.path}): ${r.description}`),
+        '',
+      ]
+    : [];
+
+const isStory = (r) => r.path.startsWith('/stories/');
+const isPoem = (r) => r.path.startsWith('/poems/');
+const isPage = (r) => !isStory(r) && !isPoem(r) && r.path !== '/' && r.path !== '/404';
+
+const llms = [
+  '# Austin Davis',
+  '',
+  '> Stories, poems and reflections about family, memory, loss, and the things we',
+  '> understand long after they happen. Written by Austin Davis, a writer in',
+  '> Nashville, Tennessee. Everything on the site is free to read.',
+  '',
+  `Home: ${base}/`,
+  `Contact: austin@adlogic.tech`,
+  '',
+  ...section('Pages', ROUTES.filter(isPage)),
+  ...section('Stories', ROUTES.filter(isStory)),
+  ...section('Poems', ROUTES.filter(isPoem)),
+].join('\n');
+
+writeFileSync(join(dist, 'llms.txt'), llms);
+console.log('llms.txt: written');

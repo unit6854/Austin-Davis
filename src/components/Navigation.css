@@ -21,14 +21,56 @@
   border-bottom: 1px solid transparent;
 }
 
-/* Opaque, not 94% — at 94% anything bright passing under the bar ghosted
-   through it as a dim band with the bar's hard bottom edge under it; the
-   torn paper on the phone made that plain. */
-.nav--stuck {
-  background: rgb(12, 11, 9);
+/* ---------- the two states ----------
+
+   The bar has exactly one question to answer: what is underneath it?
+
+   Over a photograph — the hero, the head of an interior page — it is not
+   there at all. No ground, no rule, light type carrying its own shadow.
+
+   Over paper it becomes a sheet of paper itself: opaque, with a hairline
+   along the bottom and the page's own ink. Opaque and not 94%, because at
+   94% every photograph that passed under it ghosted through as a dim band
+   with the bar's hard edge drawn under it.
+
+   It is not keyed off scrolling. A bar that changed at the first pixel of
+   scroll went light while most of the hero was still behind it. It is keyed
+   off a mark each page leaves at the top of its paper — see lib/paper.js. */
+[data-surface="paper"] .nav {
+  background: var(--paper);
   border-bottom-color: var(--cream-hair);
 }
-.nav--open { background: transparent; border-bottom-color: transparent; }
+
+[data-surface="paper"] .nav .nav__wordmark { color: var(--ink-dark); text-shadow: none; }
+[data-surface="paper"] .nav .nav__wordmark:hover { color: var(--amber); }
+[data-surface="paper"] .nav .nav__link { color: var(--ink-body); text-shadow: none; }
+[data-surface="paper"] .nav .nav__link:hover { color: var(--ink-dark); }
+[data-surface="paper"] .nav .nav__link span::after { background: var(--amber); }
+
+[data-surface="paper"] .nav .nav__cta {
+  background: var(--ink-dark);
+  border-color: var(--ink-dark);
+  color: var(--paper);
+  box-shadow: none;
+}
+[data-surface="paper"] .nav .nav__cta:hover,
+[data-surface="paper"] .nav .nav__cta:focus-visible {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--light);
+}
+
+[data-surface="paper"] .nav .nav__toggle-line {
+  background: var(--ink-dark);
+  box-shadow: none;
+}
+
+/* The open menu is the dark full-screen sheet whatever it was opened over,
+   so the bar in front of it goes back to its own colours. */
+[data-surface="paper"] .nav--open .nav__wordmark,
+[data-surface="paper"] .nav--open .nav__link { color: var(--light); }
+[data-surface="paper"] .nav--open .nav__toggle-line { background: var(--light); }
+[data-surface="paper"] .nav--open { background: transparent; border-bottom-color: transparent; }
 
 .nav__inner {
   display: flex;
@@ -49,7 +91,7 @@
   font-weight: 400;
   letter-spacing: 0.01em;
   word-spacing: 0.16em;
-  color: var(--cream);
+  color: var(--light);
   white-space: nowrap;
   /* the script sits high on its line — pull it back onto the bar’s centre */
   line-height: 1;
@@ -57,7 +99,7 @@
   top: 0.06em;
   transition: color 420ms var(--ease), opacity 420ms var(--ease);
 }
-.nav__wordmark:hover { color: var(--gold); }
+.nav__wordmark:hover { color: var(--gold-on-dark); }
 
 /* ---------- desktop links ---------- */
 .nav__links {
@@ -70,7 +112,8 @@
   position: relative;
   font-family: var(--serif);
   font-size: 1.0625rem;
-  color: rgba(237, 229, 214, 0.86);
+  color: rgba(251, 247, 240, 0.88);
+  text-shadow: 0 1px 12px rgba(10, 8, 5, 0.6);
   transition: color 420ms var(--ease);
 }
 .nav__link span { position: relative; display: inline-block; }
@@ -81,12 +124,12 @@
   right: 0;
   bottom: -6px;
   height: 1px;
-  background: var(--gold);
+  background: var(--gold-on-dark);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 560ms var(--ease);
 }
-.nav__link:hover { color: var(--cream); }
+.nav__link:hover { color: var(--light); }
 .nav__link:hover span::after,
 .nav__link:focus-visible span::after { transform: scaleX(1); }
 
@@ -94,10 +137,13 @@
 .nav__cta {
   display: none;
   padding: 0.7em 1.5em;
-  border: 1px solid rgba(237, 229, 214, 0.34);
-  font-family: var(--serif);
-  font-size: 1rem;
-  color: var(--cream);
+  border: 1px solid rgba(251, 247, 240, 0.4);
+  border-radius: var(--radius);
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--light);
+  text-shadow: 0 1px 10px rgba(10, 8, 5, 0.5);
   white-space: nowrap;
   transition:
     background-color 420ms var(--ease),
@@ -106,9 +152,10 @@
 }
 .nav__cta:hover,
 .nav__cta:focus-visible {
-  background: var(--cream);
-  border-color: var(--cream);
-  color: var(--ink);
+  background: var(--light);
+  border-color: var(--light);
+  color: var(--ink-dark);
+  text-shadow: none;
 }
 
 /* ---------- mobile toggle: three thin lines, no box ---------- */
@@ -126,7 +173,7 @@
   display: block;
   width: 100%;
   height: 1px;
-  background: var(--cream);
+  background: var(--light);
   /* a hairline of cream over a bright photograph — the leaves at the top
      of the wood on About — disappears without a little dark under it */
   box-shadow: 0 1px 2px rgba(9, 9, 8, 0.55), 0 0 6px rgba(9, 9, 8, 0.4);
@@ -162,7 +209,7 @@
   justify-content: center;
   gap: clamp(2rem, 6vh, 3.5rem);
   padding: 6rem var(--shell) 4rem;
-  background: rgba(9, 9, 8, 0.985);
+  background: rgba(14, 9, 6, 0.985);
   opacity: 0;
   visibility: hidden;
   transition: opacity 520ms var(--ease), visibility 520ms;
@@ -183,7 +230,7 @@
   font-size: clamp(2rem, 9vw, 2.75rem);
   font-weight: 400;
   line-height: 1.1;
-  color: var(--cream);
+  color: var(--light);
   opacity: 0;
   transform: translate3d(0, 14px, 0);
   transition: opacity 620ms var(--ease), transform 620ms var(--ease);
@@ -192,13 +239,14 @@
 
 .menu__cta {
   padding: 1.05em 2.1em;
-  border: 1px solid rgba(237, 229, 214, 0.3);
+  border: 1px solid rgba(251, 247, 240, 0.32);
+  border-radius: var(--radius);
   font-family: var(--sans);
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.19em;
   text-transform: uppercase;
-  color: var(--cream);
+  color: var(--light);
   opacity: 0;
   transform: translate3d(0, 14px, 0);
   transition: opacity 620ms var(--ease), transform 620ms var(--ease);
@@ -210,10 +258,18 @@
    ========================================================================== */
 
 @media (min-width: 901px) {
-  .nav__links,
-  .nav__cta { display: flex; }
+  .nav__links { display: flex; }
   .nav__toggle { display: none; }
   .menu { display: none; }
+}
+
+/* The bar carried three links and the button together from 901px up. With
+   five links the button no longer fits beside them on a 1024 laptop — it was
+   being cut off at the edge — so it waits for the room. Nothing is lost
+   below this width: Join the Journey is the band at the foot of the page,
+   and the button only ever jumped to it. */
+@media (min-width: 1120px) {
+  .nav__cta { display: flex; }
 }
 
 @media (prefers-reduced-motion: reduce) {

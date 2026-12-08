@@ -2,14 +2,28 @@
    Interior pages — quiet rooms off the main road.
    ========================================================================== */
 
+/* The sheet an interior page is read on. The photograph that used to be
+   fixed behind the whole viewport is now a band at the top — see
+   components/PageHead — so the page itself is paper from the band down. */
 .page {
   position: relative;
-  background: var(--ink);
-  padding-block: clamp(8rem, 18vh, 13rem) clamp(4.5rem, 10vw, 8rem);
+  isolation: isolate;
+  /* the same sheet the homepage is printed on. It was its own gradient of
+     three hand-mixed creams until 2026-12-05, which was half a shade darker
+     than --paper and made an interior page read as a different stock from
+     the one the reader had just come off. The cloudiness comes from .grain
+     on the article, which on a paper surface paints the sheet's own fibre
+     rather than film noise — see styles/base.css. */
+  background-color: var(--paper);
+  padding-bottom: clamp(4.5rem, 10vw, 8rem);
   min-height: 74svh;
 }
 
-.page__inner { max-width: 46rem; margin-inline: auto; }
+.page__inner {
+  max-width: 46rem;
+  margin-inline: auto;
+  padding-top: clamp(2.5rem, 6vw, 4.5rem);
+}
 
 .page__title {
   margin-top: clamp(1.25rem, 2.6vw, 2rem);
@@ -46,7 +60,7 @@
 .entry {
   display: block;
   padding-bottom: clamp(1.75rem, 3.4vw, 2.5rem);
-  border-bottom: 1px solid rgba(237, 229, 214, 0.08);
+  border-bottom: 1px solid var(--cream-hair);
 }
 
 .entry__eyebrow {
@@ -90,9 +104,102 @@
 }
 .entry__more .arrow { transition: transform 460ms var(--ease); }
 
+/* the hand-written aside over the one Start Here recommends first */
+.entry__note {
+  font-size: 1.0625rem;
+  color: var(--gold);
+  transform: rotate(-1.4deg);
+  transform-origin: left center;
+}
+
 @media (hover: hover) {
   .entry:hover .entry__title { transform: translateX(8px); }
   .entry:hover .arrow { transform: translateX(6px); }
+}
+
+/* ==========================================================================
+   Prose — a plain reading column, for the pages that are only words.
+   ========================================================================== */
+
+.prose {
+  /* the brief's reading measure: ~660–720px on a desktop */
+  max-width: 43rem;
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+.prose__para {
+  font-family: var(--serif);
+  font-size: clamp(1.1875rem, 1.8vw, 1.375rem);
+  line-height: 1.78;
+  color: var(--cream);
+  text-wrap: pretty;
+}
+
+.prose__para + .prose__para { margin-top: 1.5em; }
+
+/* ==========================================================================
+   Ways out — a row of quiet links at the foot of a page.
+   ========================================================================== */
+
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(1.25rem, 3.4vw, 2.75rem);
+  margin-top: clamp(1.75rem, 3.4vw, 2.5rem);
+}
+
+.ways__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8em;
+  font-family: var(--sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+  color: var(--gold);
+  /* a touch target that does not need aiming at */
+  padding-block: 0.65rem;
+}
+
+.ways__link .arrow { transition: transform 460ms var(--ease); }
+
+@media (hover: hover) {
+  .ways__link:hover { color: var(--cream); }
+  .ways__link:hover .arrow { transform: translateX(6px); }
+}
+
+/* ==========================================================================
+   Contact — one address, set large enough to be read and tapped.
+   ========================================================================== */
+
+.contact__address { margin-top: clamp(2.25rem, 4.6vw, 3.25rem); }
+
+.contact__email {
+  display: inline-block;
+  font-family: var(--serif);
+  font-size: clamp(1.625rem, 4.4vw, 2.75rem);
+  line-height: 1.2;
+  color: var(--cream);
+  /* the address can be long on a narrow phone — let it break rather than
+     push the page sideways */
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--gold-hair);
+  padding-bottom: 0.12em;
+  transition: color 420ms var(--ease), border-color 420ms var(--ease);
+}
+
+@media (hover: hover) {
+  .contact__email:hover {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+}
+
+.contact__note {
+  margin-top: clamp(1.1rem, 2.4vw, 1.6rem);
+  max-width: 32rem;
+  color: var(--cream-dim);
 }
 
 /* ==========================================================================
@@ -186,13 +293,38 @@
   font-weight: 500;
   letter-spacing: 0.19em;
   text-transform: uppercase;
-  /* These sit on a photograph, at eleven pixels and widely tracked. At the
-     faint cream they used to carry they were all but invisible against the
-     lighter parts of a scene — so they take the readable cream and the same
-     shade the other small copy over a photograph carries. */
+  /* --cream-dim is whatever the surface underneath says it is: ink on
+     paper, cream on a photograph. */
   color: var(--cream-dim);
-  text-shadow: 0 1px 18px rgba(9, 9, 8, 0.8), 0 1px 3px rgba(9, 9, 8, 0.6);
   transition: color 420ms var(--ease);
+}
+
+/* Paper is the default now, so paper gets the plain letter: no halo, and a
+   pixel more size with the tracking opened to match, because eleven pixels
+   widely tracked was a size chosen for type fighting a photograph.
+
+   This used to be written the other way round — halo by default, switched
+   off under .on-paper — which only held while something above the link
+   carried that class. On the poem pages nothing did, so the blur came back
+   on the one surface it is worst on. Stated as dark-only, it cannot. */
+@media (min-width: 900px) {
+  .story-page__back {
+    font-size: 0.78125rem;
+    letter-spacing: 0.2em;
+  }
+}
+
+/* and on a photograph, the halo: two shades under every stroke, so eleven
+   tracked pixels of cream survive a bright patch of scene */
+.on-dark .story-page__back {
+  text-shadow: 0 1px 18px rgba(9, 9, 8, 0.8), 0 1px 3px rgba(9, 9, 8, 0.6);
+}
+
+@media (min-width: 900px) {
+  .on-dark .story-page__back {
+    font-size: 0.6875rem;
+    letter-spacing: 0.19em;
+  }
 }
 .story-page__back .arrow { transition: transform 460ms var(--ease); }
 .story-page__back:hover { color: var(--cream); }

@@ -67,17 +67,14 @@ export default function PoemSheet({
         ))}
       </div>
 
-      <footer className="poem-sheet__foot">
-        {when ? (
+      {/* no date, no line — see Poems.jsx */}
+      {when ? (
+        <footer className="poem-sheet__foot">
           <time className="hand poem-sheet__date" dateTime={poem.date}>
             {when.month} {when.year}
           </time>
-        ) : (
-          <span className="hand poem-sheet__date poem-sheet__date--none">
-            undated
-          </span>
-        )}
-      </footer>
+        </footer>
+      ) : null}
     </Sheet>
   );
 }

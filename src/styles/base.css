@@ -14,27 +14,60 @@
 }
 
 :root {
-  /* --- ink / dark ground --- */
-  --ink-900: #090908;
-  --ink: #12110D;
-  --ink-soft: #17150F;
-  --ink-raised: #1B1813;
+  /* ======================================================================
+     The surfaces.
 
-  /* --- light / paper ground --- */
-  --cream: #EDE5D6;
-  --cream-dim: rgba(237, 229, 214, 0.74);
-  --cream-faint: rgba(237, 229, 214, 0.46);
-  --cream-hair: rgba(237, 229, 214, 0.10);
+     The site used to be written in cream on a dark wall, with paper as the
+     exception. It is the other way round now: the writing is ink on a sheet
+     of warm cotton paper, and the dark is what the sheet is laid on — the
+     photograph at the head of a page, and the espresso band at the foot.
 
-  --paper: #E0D0BA;
-  --paper-ink: #1B1712;
-  --paper-ink-dim: rgba(27, 23, 18, 0.74);
-  --paper-hair: rgba(27, 23, 18, 0.22);
+     Two sheets, not one. `--paper` is the page; `--paper-raised` is a card
+     or a plate lying on it, a shade lighter, which is the whole reason a
+     card reads as a separate object without needing a heavy border.
+     ====================================================================== */
+  --paper: #F6F1E7;
+  --paper-raised: #FFFDF8;
+  --paper-warm: #EFE8D8;
 
-  /* --- warm accent --- */
-  --gold: #BC9057;
-  --gold-soft: #B69A6A;
-  --gold-hair: rgba(182, 154, 106, 0.34);
+  /* --- the dark --- */
+  --espresso: #1B120D;
+  --espresso-soft: #2A1D16;
+  --ink-900: #0E0906;
+  --ink: #1B120D;
+  --ink-soft: #241812;
+  --ink-raised: #2A1D16;
+
+  /* --- ink on paper --- */
+  --ink-dark: #211711;
+  --ink-body: #3C2F26;
+  --ink-muted: #6F5F52;
+
+  /* --- light on the dark --- */
+  --light: #FBF7F0;
+  --light-soft: rgba(251, 247, 240, 0.84);
+
+  /* The working pair. Every component on the site reads these two rather
+     than naming a colour, and a band flips them by carrying .on-dark. They
+     start on paper, because the page does. */
+  --cream: #211711;
+  --cream-dim: rgba(60, 47, 38, 0.92);
+  --cream-faint: rgba(111, 95, 82, 0.9);
+  --cream-hair: rgba(33, 23, 17, 0.14);
+
+  --paper-ink: #211711;
+  --paper-ink-dim: rgba(60, 47, 38, 0.92);
+  --paper-hair: rgba(33, 23, 17, 0.2);
+
+  /* --- warm accent ---
+     Two of them, and which one is correct depends entirely on the surface:
+     the amber holds on paper and disappears on the dark, the gold holds on
+     the dark and disappears on paper. --gold is whichever is right here. */
+  --amber: #8E5624;
+  --gold-on-dark: #E7BE7C;
+  --gold: #8E5624;
+  --gold-soft: #A26832;
+  --gold-hair: rgba(142, 86, 36, 0.3);
 
   /* --- type --- */
   /* Each stack puts a metric-matched fallback second (see fonts.css), so the
@@ -55,9 +88,15 @@
      above it has to run on underneath, because the tear is transparent. */
   --tear: clamp(40px, 7.2vw, 108px);
 
-  --shell: clamp(1.375rem, 5.6vw, 7rem);
-  --max: 1280px;
+  --shell: clamp(1.375rem, 5.6vw, 4.5rem);
+  --max: 1180px;
+  --measure: 44rem;
   --rule: 1px;
+  --radius: 5px;
+
+  /* how deep a torn edge is. One number, so every tear on the site is the
+     same sheet of paper torn by the same pair of hands. */
+  --rip: clamp(58px, 7.2vw, 108px);
 
   /* Film grain shared by every dark surface.
 
@@ -88,8 +127,18 @@ html {
 
 body {
   margin: 0;
-  background: var(--ink);
-  color: var(--cream);
+  /* The ground under a page that is fading in or out, and past the ends of
+     the scroll. It is the dark, not the paper: cream here reads as a white
+     strip across the top of a photograph for the length of a page change.
+
+     The paper is painted one layer in, by .page-transition, which is also
+     what holds the gap the closing band's torn edge hangs into — so the
+     gap shows paper, as it must, and this is only ever seen where there is
+     no page at all. Both have to be true: with the dark this far in, the
+     paper above the closing ended on a dead straight line and the torn
+     edge floated in the dark below it. */
+  background: var(--espresso);
+  color: var(--ink-dark);
   font-family: var(--serif);
   font-size: 1.0625rem;              /* 17px — mobile */
   font-weight: 400;
@@ -160,6 +209,66 @@ button { cursor: pointer; }
   z-index: 0;
 }
 .grain > * { position: relative; z-index: 1; }
+
+/* ==========================================================================
+   Paper — a surface where the writing is ink on a sheet, not cream on a wall.
+
+   Every component on the site takes its colour from the same handful of
+   tokens, so a container carrying this class flips everything underneath it
+   without any component knowing it has moved. The values are the paper ones
+   already in :root; the gold is darkened because #BC9057 was mixed for the
+   dark ground and measures 2.9:1 on cream — this hue holds at 11px.
+   ========================================================================== */
+.on-paper {
+  --cream: #211711;
+  --cream-dim: rgba(60, 47, 38, 0.92);
+  --cream-faint: rgba(111, 95, 82, 0.9);
+  --cream-hair: rgba(33, 23, 17, 0.14);
+
+  --gold: #8E5624;
+  --gold-soft: #A26832;
+  --gold-hair: rgba(142, 86, 36, 0.3);
+
+  color: var(--cream);
+}
+
+/* the grain over a paper surface is the sheet's own fibre, not film noise */
+.on-paper.grain::before {
+  background-image: var(--paper-fibre);
+  background-size: 240px 240px;
+  opacity: 0.05;
+}
+
+.on-paper ::selection { background: rgba(107, 82, 48, 0.22); color: #12100C; }
+
+/**
+ * ...and back again. A dark island inside a paper page — the photographed
+ * band at the head of an interior page, the closing band at the foot of the
+ * homepage — needs the cream values returned, because .on-paper is inherited
+ * and everything inside it would otherwise be set in ink on a photograph.
+ *
+ * These are the :root values. They are repeated rather than captured in
+ * another layer of custom properties: a token that means "whatever this was
+ * two ancestors ago" is a thing nobody can read.
+ */
+.on-dark {
+  --cream: #FBF7F0;
+  --cream-dim: rgba(251, 247, 240, 0.84);
+  --cream-faint: rgba(251, 247, 240, 0.6);
+  --cream-hair: rgba(251, 247, 240, 0.16);
+
+  --gold: #E7BE7C;
+  --gold-soft: #EFCF9B;
+  --gold-hair: rgba(231, 190, 124, 0.36);
+
+  color: var(--cream);
+}
+
+.on-dark.grain::before {
+  background-image: var(--noise);
+  background-size: 180px 180px;
+  opacity: 0.035;
+}
 
 /* ---------- typography ---------- */
 .eyebrow {
@@ -347,10 +456,12 @@ button { cursor: pointer; }
   text-shadow: none;
 }
 
-/* On the dark pages the same passage is cream on ink, so the wash goes the
-   other way — light, not amber. */
-.page--scene .writing::selection,
-.page--scene .writing *::selection {
+/* Where that passage is cream on a dark ground — the closing band, the
+   photographed head of a page — the wash goes the other way: light, not
+   amber. It used to key off `.page--scene`, which no longer exists now that
+   interior pages are read on paper. */
+.on-dark .writing::selection,
+.on-dark .writing *::selection {
   background: rgba(198, 156, 92, 0.34);
   color: var(--cream);
 }
@@ -409,4 +520,221 @@ button { cursor: pointer; }
   [data-reveal],
   [data-line] { opacity: 1; transform: none; }
   .rule-draw { transform: scaleX(1); }
+}
+
+/* ==========================================================================
+   The new furniture — 2026-12-04 rebuild.
+
+   Everything below is shared by the bands: the sheet the page is printed on,
+   the cards lying on it, the small capitals that label a section, and the two
+   pieces of atmosphere that keep the page from reading as flat colour.
+   ========================================================================== */
+
+/* ---------- the sheet the page is printed on ----------
+
+   Named .page-sheet, not .sheet: components/Sheet.css has owned .sheet
+   since long before this rebuild — the small tilted page a poem or a story
+   is set on — and it caps itself at a 54rem reading measure with a
+   fit-content width, a rotation and an ink palette of its own. The homepage
+   wrapper picked that up by sharing the name, which squeezed the whole
+   archive into a 744px column and dealt three-column cards 184px each.
+
+   The page is paper, and paper is never one flat tone. Three layers of the
+   same turbulence at three scales: a slow cloudiness, a weave, and a fine
+   tooth. All of it is drawn, none of it is fetched, and it sits under the
+   content rather than over it so nothing is ever read through texture. */
+.page-sheet {
+  position: relative;
+  background-color: var(--paper);
+}
+.page-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--paper-mottle), var(--paper-fibre);
+  background-size: 620px 620px, 240px 240px;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+}
+.page-sheet > * { position: relative; z-index: 1; }
+
+/* ---------- a card lying on the sheet ---------- */
+.card {
+  position: relative;
+  background: var(--paper-raised);
+  border: 1px solid var(--cream-hair);
+  border-radius: var(--radius);
+  box-shadow:
+    0 1px 2px rgba(33, 23, 17, 0.04),
+    0 12px 30px -16px rgba(33, 23, 17, 0.18);
+  transition:
+    transform 520ms var(--ease),
+    box-shadow 520ms var(--ease),
+    border-color 520ms var(--ease);
+}
+
+/* A photograph in a frame that crops it, and lifts a little under the
+   cursor. Only the picture moves; the frame holds still, so the card does
+   not appear to breathe. */
+.frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--paper-warm);
+}
+.frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.001);
+  transition: transform 1100ms var(--ease);
+}
+@media (hover: hover) {
+  a:hover .frame img,
+  .card:hover .frame img { transform: scale(1.055); }
+}
+
+/* ---------- labels ---------- */
+.label {
+  font-family: var(--sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 0;
+  line-height: 1;
+}
+
+.heading {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2rem, 4.2vw, 3.1rem);
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+  color: var(--cream);
+  margin: 0;
+}
+.heading em { font-style: italic; }
+
+/* ---------- atmosphere ----------
+   Two fixed layers over the whole document, both of them very nearly
+   invisible and both of them doing real work.
+
+   The grain is the thing that stops large areas of one colour looking like
+   large areas of one colour on a good screen.
+
+   The lantern is a warm pool that follows the cursor at a distance. It is
+   the one piece of the page that responds to the reader rather than to the
+   scroll, and it is deliberately faint enough that most people will never
+   consciously notice it. Set by lib/lantern.js, which does nothing at all
+   on a touch screen or when motion is reduced. */
+.film {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: var(--noise);
+  background-size: 190px 190px;
+}
+
+.lantern {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 46rem;
+  height: 46rem;
+  margin: -23rem 0 0 -23rem;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    rgba(231, 190, 124, 0.1) 0%,
+    rgba(231, 190, 124, 0.045) 36%,
+    rgba(231, 190, 124, 0) 68%
+  );
+  transition: opacity 700ms var(--ease-soft);
+  will-change: transform;
+}
+.lantern.is-lit { opacity: 1; }
+
+/* ---------- pills ---------- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--cream-hair);
+  border-radius: 999px;
+  padding: 0.5rem 1.05rem;
+  background: transparent;
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--cream-dim);
+  transition:
+    background-color 360ms var(--ease),
+    border-color 360ms var(--ease),
+    color 360ms var(--ease);
+}
+.pill:hover { border-color: var(--cream); color: var(--cream); }
+.pill[aria-selected="true"],
+.pill.is-on {
+  background: var(--ink-dark);
+  border-color: var(--ink-dark);
+  color: var(--light);
+}
+.on-dark .pill[aria-selected="true"],
+.on-dark .pill.is-on {
+  background: var(--light);
+  border-color: var(--light);
+  color: var(--ink-dark);
+}
+
+/* ---------- a band ----------
+   Every band on the site is a sheet of something laid over the one above it,
+   so it is positioned, it has room at the top for the torn edge that belongs
+   to it, and it never shows its own square corner. */
+.band {
+  position: relative;
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+.band--dark {
+  background: var(--espresso);
+  color: var(--light);
+}
+
+/* ---------- the paper line ----------
+   A zero-height element that exists only to be observed: the point where a
+   page's paper starts, which the navigation bar watches to know what it is
+   standing on. See lib/paper.js and components/PaperMark. */
+.paper-mark {
+  height: 0;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+/* ---------- a link inside a sentence ----------
+   Not a button and not a flourish: the words keep the colour of the
+   sentence they are in, and carry a rule under them in the surface's own
+   gold, thin enough to read as part of the paragraph. It fills in on
+   hover. Works on paper and on the dark without being told which, because
+   both tokens are whatever the surface says they are. */
+.quiet-link {
+  color: inherit;
+  text-decoration: none;
+  box-shadow: inset 0 -1px 0 var(--gold-hair);
+  transition:
+    box-shadow 420ms var(--ease),
+    color 420ms var(--ease);
+}
+.quiet-link:hover,
+.quiet-link:focus-visible {
+  color: var(--gold);
+  box-shadow: inset 0 -1px 0 var(--gold);
 }

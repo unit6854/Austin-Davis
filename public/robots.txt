@@ -1,0 +1,17 @@
+# Everything here is meant to be read, by people and by the machines that
+# answer questions for them. Nothing is hidden and nothing is disallowed.
+#
+# This also permits the crawlers that gather text for training. If Austin
+# would rather it did not, the way to say so is a block per crawler here,
+# for example:
+#
+#   User-agent: GPTBot
+#   Disallow: /
+#
+# Note that a robots rule is a request, honoured by the crawlers that
+# choose to, not a wall.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://austinrdavis.com/sitemap.xml

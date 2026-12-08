@@ -1,0 +1,97 @@
+/* ==========================================================================
+   About — on the dark.
+   ========================================================================== */
+
+.about-band {
+  position: relative;
+  padding-block: clamp(4.5rem, 9vw, 7.5rem);
+}
+
+.about-band__grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.15fr;
+  gap: clamp(1.75rem, 5vw, 4rem);
+  align-items: center;
+}
+
+/* ---------- the photograph ----------
+   A print lying on the dark rather than a picture pasted into a slot: the
+   frame is a hair of warm paper around it, and the shadow under it is the
+   one a print actually casts. */
+.about-band__frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  padding: 0.5rem;
+  background: linear-gradient(150deg, rgba(251, 247, 240, 0.14), rgba(251, 247, 240, 0.05));
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    0 30px 60px -28px rgba(0, 0, 0, 0.8);
+}
+.about-band__frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--radius) - 3px);
+}
+
+/* ---------- the copy ---------- */
+.about-band__title {
+  margin: 0.75rem 0 clamp(1.1rem, 2.2vw, 1.6rem);
+  max-width: 20ch;
+}
+
+.about-band__para {
+  margin: 0 0 1.1rem;
+  max-width: 36rem;
+  font-family: var(--serif);
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  line-height: 1.72;
+  color: var(--cream-dim);
+  text-wrap: pretty;
+}
+
+.about-band__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(1rem, 2.4vw, 1.75rem);
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+/* ---------- buttons on the dark ---------- */
+.btn-light {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.95em 1.7em;
+  border-radius: var(--radius);
+  background: var(--light);
+  color: var(--ink-dark);
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: background-color 420ms var(--ease), transform 420ms var(--ease);
+}
+.btn-light:hover,
+.btn-light:focus-visible {
+  background: var(--gold-on-dark);
+  transform: translateY(-1px);
+}
+
+.link-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  color: var(--gold-on-dark);
+  transition: color 420ms var(--ease);
+}
+.link-quiet svg { transition: transform 460ms var(--ease); }
+.link-quiet:hover svg { transform: translateX(5px); }
+
+@media (max-width: 860px) {
+  .about-band__grid { grid-template-columns: minmax(0, 1fr); }
+  .about-band__media { max-width: 26rem; }
+}

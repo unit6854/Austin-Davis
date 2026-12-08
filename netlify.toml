@@ -29,6 +29,14 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
     Cross-Origin-Opener-Policy = "same-origin"
+    # A year of HTTPS-only, subdomains included. Netlify already redirects
+    # http to https; this takes the first request out of the attacker's
+    # reach as well, by making the browser refuse to try it. Not submitted
+    # to the preload list, which is a one-way door and not ours to walk
+    # through on Austin's behalf.
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    # Nothing here is meant to be pulled into someone else's page.
+    Cross-Origin-Resource-Policy = "same-site"
 
 [[headers]]
   for = "/assets/*"

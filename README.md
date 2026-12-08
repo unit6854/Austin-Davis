@@ -168,6 +168,7 @@ Generated from the supplied source art with ImageMagick:
 
 | File | From | Notes |
 | --- | --- | --- |
+| `hero/wood-{1100,1600,2400,3200}.webp` | `images/Hero wood/wood-3200.jpg` | Lanczos from the 3200 master, quality **88** — the point where it measures no further from a lossless downsample than the Unsplash JPEG did, at 10–17% fewer bytes. The master JPEG sits in `images/` with the other raw sources, so it is not deployed |
 | `seasons/{spring,summer,summer-night,autumn,winter}-1684.webp` | `images/Seasons/*.png` | quality **95** — 2% RMSE from quality 100 at a third of the bytes |
 | `seasons/…-1280.webp` / `…-880.webp` | `images/Seasons/*.png` | quality 92 / 90 for narrower viewports |
 | `hero.webp` | `images/Hero.png` | the original quality-100 conversion, kept as the archive copy |

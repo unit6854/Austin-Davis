@@ -1,0 +1,45 @@
+/* ==========================================================================
+   The epigraph — one sentence on the open page.
+   ========================================================================== */
+
+.epigraph {
+  position: relative;
+  padding-block: clamp(4.5rem, 10vw, 8.5rem) clamp(2.5rem, 5vw, 4rem);
+  text-align: center;
+}
+
+.epigraph__inner {
+  max-width: 50rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.epigraph__line {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  /* big, but not a headline: it is a sentence to be read, so the measure is
+     held at fifty characters or so and the leading stays generous */
+  font-size: clamp(1.5rem, 3.2vw, 2.4rem);
+  line-height: 1.34;
+  letter-spacing: -0.008em;
+  color: var(--ink-dark);
+  text-wrap: pretty;
+}
+
+.epigraph__rule {
+  width: 4.5rem;
+  margin-top: clamp(1.75rem, 3.4vw, 2.5rem);
+  background: var(--gold-hair);
+  transform-origin: center;
+}
+
+.epigraph__meta {
+  margin: clamp(1rem, 2vw, 1.4rem) 0 0;
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}

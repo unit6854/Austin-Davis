@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Reveal from '../components/Reveal.jsx';
-import PageBackground from '../components/PageBackground.jsx';
+import PageHead from '../components/PageHead.jsx';
 import './Page.css';
 
 export default function NotFound() {
@@ -10,23 +10,15 @@ export default function NotFound() {
   }, []);
 
   return (
-    <article className="page grain page--scene">
-      <PageBackground scene="road" />
+    <article className="page on-paper grain">
+      <PageHead
+        scene="road"
+        eyebrow="Nothing here"
+        title="This road doesn’t go anywhere yet."
+        intro="Whatever you were looking for isn’t at this address. The way back is just below."
+      />
 
       <div className="shell page__inner">
-        <Reveal as="p" className="eyebrow">
-          Nothing here
-        </Reveal>
-
-        <Reveal as="h1" className="page__title" delay={90}>
-          This road doesn’t go anywhere yet.
-        </Reveal>
-
-        <Reveal as="p" className="page__intro" delay={170}>
-          Whatever you were looking for isn’t at this address. The way back is
-          just below.
-        </Reveal>
-
         <Link to="/" className="story-page__back">
           <svg
             className="arrow"

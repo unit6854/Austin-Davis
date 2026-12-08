@@ -1,0 +1,226 @@
+/* ==========================================================================
+   The archive.
+   ========================================================================== */
+
+.works {
+  position: relative;
+  padding-block: clamp(2.5rem, 5vw, 4rem) clamp(5rem, 11vw, 9rem);
+}
+
+/* ---------- heading row ---------- */
+.works__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  padding-bottom: clamp(1.1rem, 2.2vw, 1.6rem);
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--cream-hair);
+}
+
+.works__title { margin-top: 0.6rem; }
+
+.works__filters > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ---------- shared card furniture ---------- */
+.entry-tag {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  margin: 0 0 0.6rem;
+  font-family: var(--sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.entry-tag__dot { opacity: 0.6; }
+
+.entry-excerpt {
+  margin: 0 0 1.25rem;
+  font-family: var(--serif);
+  font-size: 1.0625rem;
+  line-height: 1.62;
+  color: var(--ink-body);
+  text-wrap: pretty;
+}
+
+/* the one piece of a card that behaves like a link */
+.read-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  margin-top: auto;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--cream-hair);
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-dark);
+  align-self: flex-start;
+  transition: color 420ms var(--ease), border-color 420ms var(--ease);
+}
+.read-trigger svg { transition: transform 460ms var(--ease); }
+
+a:hover .read-trigger,
+a:focus-visible .read-trigger {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+a:hover .read-trigger svg,
+a:focus-visible .read-trigger svg { transform: translateX(5px); }
+
+/* ---------- the lead ---------- */
+.lead {
+  padding: clamp(0.9rem, 1.4vw, 1.2rem);
+  margin-bottom: clamp(1.25rem, 2.4vw, 1.75rem);
+}
+.lead:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 2px 3px rgba(33, 23, 17, 0.05),
+    0 22px 46px -20px rgba(33, 23, 17, 0.26);
+}
+
+.lead__link {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  align-items: center;
+}
+
+.lead__media {
+  aspect-ratio: 16 / 10;
+  align-self: stretch;
+}
+
+.lead__body {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(0.5rem, 2vw, 1.5rem) clamp(0.5rem, 2vw, 1.25rem) clamp(0.75rem, 2vw, 1.25rem) 0;
+}
+
+.lead__title {
+  margin: 0 0 0.75rem;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  line-height: 1.14;
+  letter-spacing: -0.012em;
+  color: var(--ink-dark);
+  text-wrap: balance;
+}
+
+/* ---------- the grid ---------- */
+.works__grid {
+  /* How tall the head of a card is — the photograph on a story, the opening
+     lines on a poem. One number for both, so every title in the grid lands
+     on the same line however wide the column is and whatever kind of thing
+     the card is standing for. It was an aspect ratio first, which looked
+     right at three columns and cropped a poem's second line in half at one,
+     because a ratio is a promise about width and the text does not care
+     about width. */
+  --work-head: clamp(13rem, 18vw, 15rem);
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 1.8vw, 1.5rem);
+}
+
+/* Hidden, not unmounted. A filter that removed the cards would make every
+   card that stayed put re-enter, and the whole page would flicker down its
+   length each time a pill was pressed. */
+.work.is-filtered {
+  display: none;
+}
+
+.work { display: flex; }
+.work:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 2px 3px rgba(33, 23, 17, 0.05),
+    0 20px 40px -18px rgba(33, 23, 17, 0.26);
+}
+
+.work__link {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.work__media {
+  height: var(--work-head);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+/* A poem's card has no photograph. It opens with its own first two lines,
+   set in the serif on the warm sheet — the opening of a poem tells a reader
+   whether they want it in a way no description can, and five cards carrying
+   the same stock photograph would tell them nothing. */
+.work__opening {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35em;
+  /* exactly as tall as a story's photograph — see --work-head */
+  height: var(--work-head);
+  overflow: hidden;
+  padding: clamp(1.1rem, 2.2vw, 1.6rem) clamp(1.15rem, 2.2vw, 1.5rem);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background:
+    linear-gradient(180deg, var(--paper-warm), var(--paper));
+  border-bottom: 1px solid var(--cream-hair);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.48;
+  color: var(--ink-body);
+}
+.work__opening span { display: block; }
+
+.work__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: clamp(1.1rem, 2vw, 1.4rem) clamp(1.1rem, 2vw, 1.45rem) clamp(1.25rem, 2.2vw, 1.55rem);
+}
+
+.work__title {
+  margin: 0 0 0.6rem;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.4375rem;
+  line-height: 1.2;
+  letter-spacing: -0.008em;
+  color: var(--ink-dark);
+  text-wrap: balance;
+}
+
+.work--poem .entry-excerpt { display: none; }
+.work--poem .work__title { margin-bottom: 1.1rem; }
+
+/* ==========================================================================
+   Breakpoints
+   ========================================================================== */
+
+@media (max-width: 1000px) {
+  .works__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 860px) {
+  .lead__link { grid-template-columns: 1fr; }
+  .lead__body { padding: 0 0.4rem 0.6rem; }
+}
+
+@media (max-width: 620px) {
+  .works__grid { grid-template-columns: minmax(0, 1fr); }
+  .works__head { align-items: flex-start; }
+}

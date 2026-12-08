@@ -3,11 +3,9 @@ import { Link } from 'react-router-dom';
 import Reveal from '../components/Reveal.jsx';
 import Ground from '../components/Ground.jsx';
 import SeasonalBackground from '../components/SeasonalBackground.jsx';
-import Newsletter from '../components/Newsletter.jsx';
 import { ABOUT, PAGES } from '../content/site.js';
 import { observeLines } from '../lib/reveal.js';
 import './About.css';
-import '../styles/hero-tear.css';
 
 /**
  * The wood, through the year. The same camera as the road on the homepage,
@@ -113,7 +111,11 @@ export default function About() {
       {/* ---------- the wood ---------- */}
       <section
         ref={heroRef}
-        className={`about-hero${ready ? ' is-ready' : ''}${away ? ' is-away' : ''}`}
+        /* on-dark: the palette is paper-first since the rebuild — :root's
+           --cream IS the ink — so a photograph inside a paper page has to
+           ask for the cream values back, or the title is set in ink and
+           carries a black halo over a sunlit wood. */
+        className={`about-hero on-dark${ready ? ' is-ready' : ''}${away ? ' is-away' : ''}`}
         aria-label="Introduction"
       >
         <div className="about-hero__media">
@@ -159,10 +161,9 @@ export default function About() {
 
         {/* the light runs out at the foot of the frame and the page walks
             on into the dark */}
-        <div className="about-hero__dusk" aria-hidden="true" />
       </section>
 
-      <Ground>
+      <Ground paper>
         {/* ---------- where this started ---------- */}
         <section id="where-this-started" className="about-start section grain">
           <div className="shell about-start__grid">
@@ -205,6 +206,26 @@ export default function About() {
                   {paragraph}
                 </Reveal>
               ))}
+
+              {/* the software work, named once and linked once — see
+                  ABOUT.start.business in content/site.js */}
+              {start.business ? (
+                <Reveal
+                  as="p"
+                  className="about-start__para"
+                  delay={170 + start.paragraphs.length * 80}
+                >
+                  {start.business.line}{' '}
+                  <a
+                    className="quiet-link"
+                    href={start.business.href}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    {start.business.label}
+                  </a>
+                </Reveal>
+              ) : null}
             </div>
           </div>
         </section>
@@ -231,20 +252,14 @@ export default function About() {
         {/* ---------- the few things ---------- */}
         <section className="about-lines section grain" aria-label="A few things">
           <div className="shell">
+            {/* Three paragraphs, not a numbered list: the page is a letter,
+                and a letter does not count its points off. */}
             <div className="about-lines__inner" ref={linesRef}>
-              {lines.map((item, i) => (
-                <div className="about-lines__item" key={item.line}>
-                  <Reveal className="rule-draw about-lines__rule" />
-                  <p className="about-lines__line">
-                    <span data-line="">{item.line}</span>
-                  </p>
-                  <p className="about-lines__words">
-                    <span data-line="">{item.words}</span>
-                  </p>
-                  <span className="about-lines__count hand" aria-hidden="true">
-                    {i + 1}
-                  </span>
-                </div>
+              <Reveal className="rule-draw about-lines__rule" />
+              {lines.map((paragraph) => (
+                <p className="about-lines__para" key={paragraph.slice(0, 32)}>
+                  <span data-line="">{paragraph}</span>
+                </p>
               ))}
               <Reveal className="rule-draw about-lines__rule" />
             </div>
@@ -295,9 +310,6 @@ export default function About() {
           </div>
         </section>
 
-        {/* the band lies on the wall rather than after it, so the wall runs
-            unbroken down to the footer's torn edge */}
-        <Newsletter ground />
       </Ground>
     </article>
   );

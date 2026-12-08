@@ -1,196 +1,142 @@
 /* ==========================================================================
-   Join the Journey — an engraved plate on the dark.
+   Join the Journey — a letter plate on the dark.
 
-   No paper here. The section is the same ink as everything above it, and the
-   invitation sits inside a single gold hairline whose top rule is broken by
-   the title, the way a legend breaks a rule on an engraved plate. The
-   rules are the title's own ::before / ::after, so they always meet the
-   frame exactly, at any width, without a fixed gap to keep in sync.
+   It stands inside the closing field (components/Closing), so it paints no
+   ground of its own: what is behind it is the espresso and the lamp. The
+   plate itself is the one thing on the band that is paper, which is the
+   point — the invitation is a letter, and it is lying on the desk.
    ========================================================================== */
 
 .newsletter {
-  --plate-pad: clamp(1.6rem, 4vw, 3.25rem);
-  --band-pad: clamp(1.25rem, 2.6vw, 2.25rem);
-  --plate-drop: clamp(1rem, 2.8vw, 35px);
   position: relative;
   z-index: 1;
-  /* The shade is a layer of its own rather than this box's background — see
-     the rule below. The homepage overrides all of it; it has a photograph in
-     here instead (see .newsletter--scene). */
+  padding-block: clamp(3.5rem, 7vw, 6rem);
   background: transparent;
-  color: var(--cream);
-  /* The plate sits low in the band rather than centred in it, so it reads as
-     standing on the torn edge below rather than floating between. The space
-     it gives up at the foot is added back at the head, so the band itself
-     barely changes height. */
-  padding-top: calc(var(--band-pad) + var(--plate-drop));
-  padding-bottom: max(0px, calc(var(--band-pad) - var(--plate-drop)));
-  text-align: center;
 }
-
-/* Mostly transparent, so the photograph the page is standing on carries on
-   through the band instead of stopping at a flat block of ink above the
-   footer.
-
-   It has to be a layer rather than the section's own background so it can run
-   on under the footer's torn edge: the tear is transparent above its ragged
-   line, and a shade that stopped at the section's bottom would leave the
-   photograph brightening abruptly along that seam. */
-.newsletter:not(.newsletter--scene)::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 calc((var(--tear) + 2px) * -1);
-  z-index: 0;
-  background: rgba(18, 17, 13, 0.6);
-  pointer-events: none;
-}
-
-/* the homepage's band stands on the field gate, which is opaque already */
-.newsletter--scene { background: var(--ink); }
-
-/* On a drawn wall (About renders the band inside its Ground) the band
-   paints nothing of its own: the wall, its cloud and its light run on
-   through it. The wall itself runs under the footer's tear — see About.css. */
-.newsletter.newsletter--ground { background: transparent; }
-/* doubled up to beat the :not() shade rule above */
-.newsletter.newsletter--ground::before { display: none; }
 
 .newsletter__inner {
-  /* the band now stands on a photograph — lift the plate clear of it */
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  max-width: 44rem;
 }
 
 .newsletter__plate {
-  width: 100%;
-  max-width: 40rem;
-  padding: 0 var(--plate-pad) clamp(1rem, 2vw, 1.5rem);
-  border: 1px solid var(--gold-hair);
-  border-top: 0;
+  position: relative;
+  padding: clamp(2rem, 4.5vw, 3.5rem) clamp(1.5rem, 4vw, 3.25rem) clamp(2rem, 4vw, 3rem);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+  color: var(--ink-dark);
+  text-align: center;
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.26),
+    0 34px 70px -30px rgba(0, 0, 0, 0.85);
+  /* the plate also carries .on-paper in the markup, which is what returns
+     the ink tokens inside a band that is otherwise dark */
 }
 
-/* The title row straddles the frame's top edge: the two hairlines run out to
-   meet the side borders, and the whole row is lifted half its own height so
-   the rule passes through the middle of the type. */
+/* the sheet's own fibre, under the words */
+.newsletter__plate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--paper-mottle), var(--paper-fibre);
+  background-size: 620px 620px, 240px 240px;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.newsletter__plate > * { position: relative; }
+
 .newsletter__title {
-  display: flex;
-  align-items: center;
-  gap: clamp(0.9rem, 2.4vw, 1.6rem);
-  margin-inline: calc(var(--plate-pad) * -1);
-  transform: translateY(-50%);
-  margin-bottom: max(0.4rem, calc(var(--plate-pad) * 0.55 - 0.5em));
+  margin: 0.7rem 0 0;
   font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(1.625rem, 4.2vw, 2.625rem);
-  line-height: 1;
-  letter-spacing: -0.012em;
-  color: var(--cream);
-  white-space: nowrap;
-}
-
-.newsletter__title::before,
-.newsletter__title::after {
-  content: "";
-  flex: 1 1 0;
-  min-width: 0;
-  height: 1px;
-  background: var(--gold-hair);
+  font-size: clamp(2rem, 4.6vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.014em;
+  color: var(--ink-dark);
 }
 
 .newsletter__supporting {
-  font-size: clamp(0.9375rem, 1.6vw, 1.125rem);
-  color: var(--cream-dim);
-  text-wrap: balance;
+  margin: 0.85rem auto 0;
+  max-width: 32rem;
+  font-family: var(--serif);
+  font-size: clamp(1rem, 1.6vw, 1.125rem);
+  line-height: 1.6;
+  color: var(--ink-body);
+  text-wrap: pretty;
 }
 
+/* ---------- the form ---------- */
 .newsletter__form {
   display: flex;
+  gap: 0.6rem;
   width: 100%;
   max-width: 30rem;
-  margin: clamp(0.85rem, 1.6vw, 1.15rem) auto 0;
+  margin: clamp(1.5rem, 3vw, 2.25rem) auto 0;
 }
 
 .newsletter__input {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 1.05em 1.25em;
-  border: 1px solid var(--cream-hair);
-  border-right: 0;
-  background: rgba(237, 229, 214, 0.04);
-  font-family: var(--serif);
-  font-size: 1rem;
-  color: var(--cream);
-  transition: border-color 420ms var(--ease), background-color 420ms var(--ease);
+  padding: 0.95em 1.1em;
+  border: 1px solid rgba(33, 23, 17, 0.22);
+  border-radius: var(--radius);
+  background: var(--paper);
+  font-family: var(--sans);
+  font-size: 0.9375rem;
+  color: var(--ink-dark);
+  transition: border-color 380ms var(--ease), background-color 380ms var(--ease);
 }
-.newsletter__input::placeholder { color: var(--cream-faint); }
+.newsletter__input::placeholder { color: var(--ink-muted); }
 .newsletter__input:focus {
   outline: none;
-  border-color: var(--gold-hair);
-  background: rgba(237, 229, 214, 0.07);
+  border-color: var(--amber);
+  background: var(--paper-raised);
 }
 
 .newsletter__button {
   flex: none;
-  padding: 1.05em 1.9em;
-  border: 1px solid var(--gold);
-  background: var(--gold);
-  color: var(--ink);
+  padding: 0.95em 1.6em;
+  border-radius: var(--radius);
+  background: var(--ink-dark);
+  color: var(--light);
   font-family: var(--sans);
-  font-size: 0.6875rem;
+  font-size: 0.875rem;
   font-weight: 500;
-  letter-spacing: 0.19em;
-  text-transform: uppercase;
-  transition:
-    background-color 420ms var(--ease),
-    color 420ms var(--ease),
-    border-color 420ms var(--ease);
+  transition: background-color 380ms var(--ease), transform 380ms var(--ease);
 }
 .newsletter__button:hover:not(:disabled) {
-  background: transparent;
-  color: var(--gold);
+  background: var(--amber);
+  transform: translateY(-1px);
 }
-.newsletter__button:disabled { opacity: 0.6; cursor: default; }
+.newsletter__button:disabled { opacity: 0.55; cursor: default; }
 
-/* This used to be a thank-you nobody had to read. It now carries the one
-   instruction left — go and finish on Substack — so it is set to be read:
-   the dim cream rather than the faint, and a little room for two lines. */
+/* ---------- what it says back ----------
+   This carries the one instruction left — go and finish on Substack — so it
+   is set to be read rather than to be polite about it. */
 .newsletter__message {
-  min-height: 1.6em;
-  margin-top: 1rem;
+  min-height: 1.5em;
+  margin: 1rem 0 0;
   font-family: var(--serif);
   font-style: italic;
   font-size: 1rem;
   line-height: 1.5;
+  color: var(--ink-body);
   text-wrap: pretty;
-  color: var(--cream-dim);
   opacity: 0;
-  transition: opacity 620ms var(--ease);
+  transition: opacity 560ms var(--ease);
 }
 .newsletter__message.is-shown { opacity: 1; }
 
 .newsletter__link {
-  color: var(--gold);
+  color: var(--amber);
   text-decoration: underline;
-  text-underline-offset: 0.22em;
+  text-underline-offset: 0.2em;
   text-decoration-thickness: 1px;
-  text-decoration-color: var(--gold-hair);
-  transition: text-decoration-color 420ms var(--ease);
-}
-.newsletter__link:hover { text-decoration-color: var(--gold); }
-
-/* ---------- phones: the title wraps to two lines, the button drops ---------- */
-@media (max-width: 560px) {
-  .newsletter__title {
-    white-space: normal;
-    gap: clamp(0.6rem, 3vw, 1rem);
-  }
 }
 
+/* ---------- phones ---------- */
 @media (max-width: 460px) {
-  .newsletter__form { flex-direction: column; gap: 0.6rem; }
-  .newsletter__input { border-right: 1px solid var(--cream-hair); }
-  .newsletter__button { padding-block: 1.15em; }
+  .newsletter__form { flex-direction: column; }
+  .newsletter__button { padding-block: 1.05em; }
 }

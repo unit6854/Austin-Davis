@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import Reveal from './Reveal.jsx';
-import PageBackground from './PageBackground.jsx';
 import { NEWSLETTER } from '../content/site.js';
 import './Newsletter.css';
 
@@ -30,15 +29,14 @@ function encode(data) {
 }
 
 /**
- * @param {object} props
- * @param {string} [props.scene]  a PageBackground scene to stand the band on.
- *   Only the homepage passes one — an interior page already has a photograph
- *   of its own and does not want a second one at the foot of it.
- * @param {boolean} [props.ground]  the band lies on a drawn wall
- *   (components/Ground) — About renders it inside its own — so it paints no
- *   ground of its own and the wall shows through.
+ * The band paints no ground of its own. It stands inside the closing field
+ * (components/Closing), so what is behind it is the espresso and the lamp,
+ * and the only thing on it that is paper is the plate the invitation is
+ * written on. A `scene` prop used to stand it on a photographed background
+ * and a `ground` prop used to let About paint nothing of its own; there is
+ * one treatment now, and both are gone.
  */
-export default function Newsletter({ scene, ground = false }) {
+export default function Newsletter() {
   const [email, setEmail] = useState('');
   const [botField, setBotField] = useState('');
   const [status, setStatus] = useState('idle'); // idle | sending | done | error
@@ -81,17 +79,10 @@ export default function Newsletter({ scene, ground = false }) {
   }
 
   return (
-    <section
-      id="newsletter"
-      className={`newsletter${scene ? ' newsletter--scene' : ''}${ground ? ' newsletter--ground' : ''}`}
-    >
-      {scene ? <PageBackground scene={scene} inline /> : null}
-
+    <section id="newsletter" className="newsletter">
       <div className="shell newsletter__inner">
-        <Reveal className="newsletter__plate">
-          <h2 className="newsletter__title">
-            <span>{NEWSLETTER.title}</span>
-          </h2>
+        <Reveal className="newsletter__plate on-paper">
+          <h2 className="newsletter__title">{NEWSLETTER.title}</h2>
 
           <p className="newsletter__supporting">{NEWSLETTER.supporting}</p>
 

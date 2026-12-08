@@ -1,144 +1,105 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import PaperTear from './PaperTear.jsx';
 import { HERO } from '../content/site.js';
-import { prefersReducedMotion } from '../lib/reveal.js';
 import { markEntered } from '../lib/entrance.js';
-import SeasonalBackground from './SeasonalBackground.jsx';
 import './Hero.css';
-import '../styles/hero-tear.css';
 
+/**
+ * The hero — one photograph, held still enough to read over and moving
+ * enough to be alive.
+ *
+ * What it replaced was a five-frame cycle of the same road through the
+ * seasons, cross-faded on a timer. It was the most expensive thing on the
+ * site — four more photographs fetched before anyone had read a sentence —
+ * and the thing it bought was a change most readers never stayed long enough
+ * to see. One frame, drifting, does the same work.
+ *
+ * Three layers over the picture and each is doing one job:
+ *
+ *   drift    a slow Ken Burns push. Twenty-eight seconds end to end, which
+ *            is below the rate at which movement reads as movement — you do
+ *            not watch it happen, you notice afterwards that it has.
+ *   bloom    a screen-blended warm pool where the light is coming from, so
+ *            the sun in the photograph lights the page rather than sitting
+ *            inside it.
+ *   veil     the grade that makes the words readable: darker at the top
+ *            where the navigation runs, darker at the foot where the tear
+ *            is, open in the middle where the reader is looking.
+ *
+ * The copy does not fade in on a timer. It waits for the photograph to be
+ * painted and then arrives, so the first thing anyone sees is the finished
+ * page rather than words on an empty rectangle — with a 2.2 second safety
+ * net, because a slow network is not a reason to show nobody anything.
+ */
 export default function Hero() {
-  const heroRef = useRef(null);
-
-  /* --- entrance: hold the sequence until the road is actually painted --- */
-  const markReady = useCallback(() => {
-    window.setTimeout(markEntered, 60);
-  }, []);
+  const [ready, setReady] = useState(false);
+  const imgRef = useRef(null);
 
   useEffect(() => {
-    // Never let a slow network hold the page hostage.
-    const safety = window.setTimeout(markEntered, 2200);
-    return () => window.clearTimeout(safety);
-  }, []);
-
-  /* --- scroll-linked parallax, only while the hero is on screen --- */
-  useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero || prefersReducedMotion()) return;
-
-    /* Where the browser can drive the four scroll-linked moves itself, it
-       does — off the main thread, from CSS. Writing --p as well would put
-       the style recalculation and the repaint it costs straight back.
-       See the view-timeline block in Hero.css. */
-    const driveFromCss =
-      typeof CSS !== 'undefined' &&
-      CSS.supports?.('animation-timeline: view()');
-
-    let ticking = false;
-    let active = false;
-
-    /* Measured here rather than inside update(): reading offsetHeight forces
-       the browser to lay the page out, and update() runs on every scrolled
-       frame. The hero is a viewport tall, so the only thing that changes it
-       is a resize. */
-    let height = hero.offsetHeight || 1;
-    const measure = () => {
-      height = hero.offsetHeight || 1;
+    const img = imgRef.current;
+    const show = () => {
+      setReady(true);
+      markEntered();
     };
-
-    const update = () => {
-      ticking = false;
-      const p = Math.min(Math.max(window.scrollY / height, 0), 1);
-      hero.style.setProperty('--p', p.toFixed(4));
-    };
-
-    /* The observer still runs either way: it is what stops the road breathing
-       and the light drifting once the hero has gone by. */
-    const watchScroll = !driveFromCss;
-
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(update);
-    };
-
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting === active) return;
-        active = entry.isIntersecting;
-
-        /* Nothing is looking at the road once the page has moved past it:
-           its two long animations, and the layer they keep alive, stop
-           until it comes back. */
-        hero.classList.toggle('is-away', !active);
-
-        if (!watchScroll) return;
-
-        if (active) {
-          window.addEventListener('scroll', onScroll, { passive: true });
-          measure();
-          update();
-        } else {
-          window.removeEventListener('scroll', onScroll);
-        }
-      },
-      { threshold: 0 },
-    );
-
-    io.observe(hero);
-    if (watchScroll) window.addEventListener('resize', measure, { passive: true });
-
+    if (img?.complete) {
+      show();
+      return undefined;
+    }
+    const safety = window.setTimeout(show, 2200);
+    img?.addEventListener('load', show, { once: true });
     return () => {
-      io.disconnect();
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', measure);
+      window.clearTimeout(safety);
+      img?.removeEventListener('load', show);
     };
   }, []);
 
   return (
-    <section className="hero" ref={heroRef} aria-label="Introduction">
-      <div className="hero__media">
-        <div className="hero__frame">
-          <div className="hero__parallax">
-            <SeasonalBackground onReady={markReady} />
-          </div>
+    <header className={`hero${ready ? ' is-ready' : ''}`} id="top">
+      <div className="hero__media" aria-hidden="true">
+        <div className="hero__drift">
+          <img
+            ref={imgRef}
+            className="hero__photo"
+            src={HERO.photo.src}
+            srcSet={HERO.photo.srcset}
+            sizes="100vw"
+            width={HERO.photo.width}
+            height={HERO.photo.height}
+            alt=""
+            fetchPriority="high"
+            decoding="async"
+          />
         </div>
-        <div className="hero__veil" aria-hidden="true" />
-        <div className="hero__light" aria-hidden="true" />
-        <div className="hero__vignette" aria-hidden="true" />
+        <div className="hero__bloom" />
+        <div className="hero__veil" />
       </div>
 
-      <div className="hero__content">
-        <p className="eyebrow hero__eyebrow">{HERO.eyebrow}</p>
+      <div className="hero__inner">
+        <p className="hero__kicker">{HERO.eyebrow}</p>
 
-        <h1 className="hero__title display">
-          <span className="hero__line hero__line--1">{HERO.titleTop}</span>
-          <em className="hero__line hero__line--2">{HERO.titleItalic}</em>
+        <h1 className="hero__title">
+          <span className="hero__line">{HERO.titleTop}</span>
+          <em className="hero__line">{HERO.titleItalic}</em>
         </h1>
 
         <p className="hero__supporting">{HERO.supporting}</p>
       </div>
 
-      <div className="hero__cue-slot">
-        <a className="hero__cue" href="#welcome">
-          <span className="hero__cue-label">{HERO.cue}</span>
-          <svg
-            className="hero__cue-arrow"
-            width="16"
-            height="34"
-            viewBox="0 0 16 34"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="M8 0v31M1 24l7 8 7-8"
-              stroke="currentColor"
-              strokeWidth="1"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </a>
-      </div>
-    </section>
+      <a className="hero__cue" href="#read">
+        <span>{HERO.cue}</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M6 9l6 6 6-6"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </a>
+
+      {/* the sheet the writing is on, torn and laid over the photograph */}
+      <PaperTear height={96} seed={7} className="hero__tear" />
+    </header>
   );
 }

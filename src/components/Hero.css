@@ -1,445 +1,173 @@
 /* ==========================================================================
-   Hero — the road. Everything else on the site begins here.
+   The hero.
    ========================================================================== */
 
 .hero {
-  --p: 0;                       /* scroll progress through the hero, 0 → 1 */
-
-  /* The copy over the road recolours with the season. Winter is a bright
-     scene, so cream type would wash out on the snow; these flip to ink and
-     a light halo, on exactly the same curve and duration as the crossfade
-     underneath (--scene-fade is set by SeasonalBackground). */
-  --hero-fg: var(--cream);
-  --hero-fg-dim: rgba(237, 229, 214, 0.9);
-  /* The dark the copy reads on comes out of the letters: several shadows
-     stacked from a tight, nearly opaque one to a wide, faint one, so each
-     glyph carries its own shade that thins into the road. The same
-     treatment the wood on About has. */
-  --hero-halo-strong:
-    0 0 1px rgba(9, 9, 8, 0.9),
-    0 1px 3px rgba(9, 9, 8, 0.85),
-    0 2px 12px rgba(9, 9, 8, 0.8),
-    0 4px 30px rgba(9, 9, 8, 0.7),
-    0 8px 64px rgba(9, 9, 8, 0.55);
-  --hero-halo:
-    0 0 2px rgba(9, 9, 8, 0.95),
-    0 1px 4px rgba(9, 9, 8, 0.9),
-    0 2px 10px rgba(9, 9, 8, 0.85),
-    0 3px 22px rgba(9, 9, 8, 0.75),
-    0 6px 44px rgba(9, 9, 8, 0.6);
-  /* The supporting line is small and thin, and there is not enough letter
-     for a wide halo to come out of — so its halo is drawn tight and opaque
-     round the glyph first, then spreads. */
-  --hero-halo-small:
-    0 0 1px rgba(9, 9, 8, 1),
-    0 0 2px rgba(9, 9, 8, 0.95),
-    0 1px 3px rgba(9, 9, 8, 0.9),
-    0 1px 6px rgba(9, 9, 8, 0.85),
-    0 2px 14px rgba(9, 9, 8, 0.75),
-    0 4px 28px rgba(9, 9, 8, 0.6);
-  --hero-veil-extra: 0;
-
   position: relative;
-  isolation: isolate;
-  min-height: 100vh;
   min-height: 100svh;
   display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
+  padding:
+    clamp(7rem, 14vh, 11rem)
+    var(--shell)
+    calc(var(--rip) + clamp(2.5rem, 5vh, 4.5rem));
+  background-color: #141009;
+  color: var(--light);
   overflow: hidden;
-  background: var(--ink-900);
+  isolation: isolate;
 }
 
-/* ---------- image stack ---------- */
+/* ---------- the photograph ---------- */
 .hero__media {
   position: absolute;
   inset: 0;
   z-index: 0;
-  opacity: 0;
-  transition: opacity 1400ms var(--ease);
-}
-.is-entered .hero__media { opacity: 1; }
-
-/* the slow pull down the road — the same drift the wood on About has, so
-   the picture is felt to be moving around you rather than only breathing */
-.hero__frame {
-  position: absolute;
-  inset: 0;
-  transform: scale(1);
-}
-.is-entered .hero__frame {
-  animation: heroBreathe 38s var(--ease-soft) 1200ms infinite alternate;
+  overflow: hidden;
 }
 
-/* scales gently and lags the scroll, so the road stays present. The transform
-   lives on this wrapper rather than on the image layers, so the seasonal
-   crossfade underneath only ever animates opacity. */
-.hero__parallax {
+/* inset, so the drift never pulls an edge into frame */
+.hero__drift {
   position: absolute;
-  inset: 0;
-  transform:
-    scale(calc(1 + var(--p) * 0.08))
-    translate3d(0, calc(var(--p) * 5vh), 0);
+  inset: -3%;
+  animation: hero-drift 32s var(--ease-soft) infinite alternate;
   will-change: transform;
 }
 
-/* cinematic grade — dark at the edges, the road left alone */
+.hero__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 52%;
+  /* the photograph is graded here rather than baked into the file, so the
+     same picture can be used elsewhere without the hero's treatment */
+  filter: saturate(0.92) contrast(1.06) brightness(0.9);
+}
+
+@keyframes hero-drift {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to   { transform: scale(1.1) translate3d(-1.4%, -1.1%, 0); }
+}
+
+.hero__bloom {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    58% 48% at 62% 26%,
+    rgba(255, 201, 125, 0.22),
+    rgba(255, 201, 125, 0.06) 42%,
+    rgba(255, 201, 125, 0) 68%
+  );
+}
+
 .hero__veil {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(9, 9, 8, 0.66) 0%,
-    rgba(9, 9, 8, 0.20) 24%,
-    rgba(9, 9, 8, 0.08) 46%,
-    rgba(9, 9, 8, 0.34) 78%,
-    rgba(9, 9, 8, 0.70) 100%
-  );
-}
-/* deepens as the visitor moves away from the road */
-.hero__veil::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--ink-900);
-  opacity: calc(var(--p) * 0.5);
-}
-
-/* ==========================================================================
-   Winter is a bright scene. The copy turns to ink over it, with a light halo
-   instead of a dark one, and the veil gives up a little of its weight so the
-   snow keeps its brightness. Both cross over on the same curve as the image.
-   ========================================================================== */
-
-html[data-scene-light="true"] .hero {
-  --hero-fg: #1B160F;
-  --hero-fg-dim: rgba(27, 22, 15, 0.9);
-  --hero-halo-strong:
-    0 0 1px rgba(255, 253, 247, 0.9),
-    0 1px 3px rgba(255, 253, 247, 0.85),
-    0 2px 12px rgba(255, 253, 247, 0.8),
-    0 4px 34px rgba(255, 253, 247, 0.7);
-  --hero-halo:
-    0 0 2px rgba(255, 253, 247, 0.95),
-    0 1px 4px rgba(255, 253, 247, 0.9),
-    0 2px 10px rgba(255, 253, 247, 0.85),
-    0 3px 22px rgba(255, 253, 247, 0.75);
-  /* the road under the supporting line is mid-grey, not white, so the
-     light has to be solid at the glyph before it can thin out */
-  --hero-halo-small:
-    0 0 1px rgba(255, 253, 247, 1),
-    0 0 2px rgba(255, 253, 247, 1),
-    0 1px 3px rgba(255, 253, 247, 0.95),
-    0 1px 6px rgba(255, 253, 247, 0.9),
-    0 2px 14px rgba(255, 253, 247, 0.8),
-    0 4px 28px rgba(255, 253, 247, 0.65);
-  --hero-veil-extra: 1;
-}
-
-/* A soft light wash behind the copy so the ink always has something to sit on,
-   whatever the snow is doing underneath. It reads as mist over the field. */
-.hero__veil::before {
-  content: "";
-  position: absolute;
-  inset: 0;
   background:
-    radial-gradient(
-      54% 34% at 50% 46%,
-      rgba(252, 250, 245, 0.9),
-      rgba(252, 250, 245, 0) 76%
+    linear-gradient(
+      180deg,
+      rgba(10, 8, 5, 0.66) 0%,
+      rgba(10, 8, 5, 0.28) 34%,
+      rgba(10, 8, 5, 0.34) 62%,
+      rgba(10, 8, 5, 0.82) 100%
     ),
-    radial-gradient(
-      84% 58% at 50% 48%,
-      rgba(250, 247, 240, 0.6),
-      rgba(250, 247, 240, 0) 78%
-    ),
-    /* and a low band of it under the supporting line, which stands on the
-       road itself — mid-grey, and the wash above thins out before it. Where
-       it sits and how wide it runs follow the copy, which lifts on a phone. */
-    radial-gradient(
-      var(--hero-mist-w, 50%) 15% at 50% var(--hero-mist-y, 66%),
-      rgba(252, 250, 245, 0.85),
-      rgba(252, 250, 245, 0) 78%
-    ),
-    radial-gradient(
-      42% 16% at 50% 88%,
-      rgba(250, 247, 240, 0.7),
-      rgba(250, 247, 240, 0) 76%
-    );
-  opacity: var(--hero-veil-extra, 0);
-  transition: opacity var(--scene-fade, 10s) var(--ease-soft);
+    radial-gradient(ellipse at 50% 46%, rgba(10, 8, 5, 0) 34%, rgba(10, 8, 5, 0.52) 100%);
 }
 
-.hero__vignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    118% 88% at 50% 46%,
-    transparent 42%,
-    rgba(9, 9, 8, 0.46) 100%
-  );
-}
-
-/* warm light drifting across the frame, as if clouds were passing */
-.hero__light {
-  position: absolute;
-  inset: -14%;
-  background: radial-gradient(
-    46% 40% at 38% 34%,
-    rgba(214, 160, 84, 0.20),
-    rgba(214, 160, 84, 0) 68%
-  );
-  mix-blend-mode: soft-light;
-  opacity: 0;
-}
-.is-entered .hero__light {
-  animation: heroLight 42s var(--ease-soft) 1800ms infinite alternate;
-}
-
-/* ---------- copy ---------- */
-.hero__content {
+/* ---------- the words ---------- */
+.hero__inner {
   position: relative;
   z-index: 2;
-  width: 100%;
-  max-width: 68rem;
-  padding-inline: var(--shell);
+  margin: auto 0;
+  max-width: 54rem;
   text-align: center;
-  opacity: calc(1 - var(--p) * 1.55);
-  transform: translate3d(0, calc(var(--p) * 2.4vh), 0);
 }
 
-.hero__eyebrow {
-  color: var(--hero-fg);
-  opacity: 0.86;
-  margin-bottom: clamp(1.5rem, 3.2vw, 2.25rem);
-  text-shadow: var(--hero-halo);
+.hero__kicker,
+.hero__title .hero__line,
+.hero__supporting {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
   transition:
-    color var(--scene-fade, 10s) var(--ease-soft),
-    text-shadow var(--scene-fade, 10s) var(--ease-soft);
+    opacity 1250ms var(--ease),
+    transform 1250ms var(--ease);
+}
+.hero.is-ready .hero__kicker { opacity: 1; transform: none; transition-delay: 60ms; }
+.hero.is-ready .hero__title .hero__line:nth-child(1) { opacity: 1; transform: none; transition-delay: 200ms; }
+.hero.is-ready .hero__title .hero__line:nth-child(2) { opacity: 1; transform: none; transition-delay: 330ms; }
+.hero.is-ready .hero__supporting { opacity: 1; transform: none; transition-delay: 520ms; }
+
+.hero__kicker {
+  margin: 0 0 clamp(1rem, 2.2vw, 1.5rem);
+  font-family: var(--sans);
+  font-size: clamp(0.625rem, 1.4vw, 0.75rem);
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--gold-on-dark);
 }
 
 .hero__title {
-  font-size: clamp(2.125rem, 7.8vw, 6.125rem);
-  color: var(--hero-fg);
-  text-shadow: var(--hero-halo-strong);
-  transition:
-    color var(--scene-fade, 10s) var(--ease-soft),
-    text-shadow var(--scene-fade, 10s) var(--ease-soft);
-}
-.hero__line {
-  display: block;
-}
-.hero__line--2 {
-  font-style: italic;
+  margin: 0 0 clamp(1.1rem, 2.4vw, 1.6rem);
+  font-family: var(--serif);
   font-weight: 400;
+  font-size: clamp(2.6rem, 7vw, 5.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.014em;
+  /* the letters carry their own dark rather than sitting on a pool of it —
+     a wash over the picture would flatten exactly the part of the frame the
+     reader is looking at */
+  text-shadow: 0 1px 2px rgba(8, 6, 4, 0.5), 0 2px 26px rgba(8, 6, 4, 0.45);
 }
+.hero__title .hero__line { display: block; }
+.hero__title em { font-style: italic; }
 
 .hero__supporting {
-  margin: clamp(1.75rem, 3.6vw, 2.5rem) auto 0;
-  max-width: 33rem;
-  font-size: clamp(1rem, 1.4vw, 1.1875rem);
-  line-height: 1.62;
-  /* full colour and the next weight up, not the dimmed second voice: at this
-     size on a photograph the dim reads as faint, and on the winter road the
-     thin stroke all but disappears */
-  font-weight: 500;
-  color: var(--hero-fg);
-  text-shadow: var(--hero-halo-small);
-  text-wrap: balance;
-  transition:
-    color var(--scene-fade, 10s) var(--ease-soft),
-    text-shadow var(--scene-fade, 10s) var(--ease-soft);
+  margin: 0 auto;
+  max-width: 38rem;
+  font-size: clamp(1rem, 1.7vw, 1.22rem);
+  line-height: 1.68;
+  color: var(--light-soft);
+  text-wrap: pretty;
+  text-shadow: 0 1px 14px rgba(8, 6, 4, 0.55);
 }
 
-/* ---------- scroll cue ---------- */
-.hero__cue-slot {
-  position: absolute;
-  left: 50%;
-  bottom: clamp(3.25rem, 7vh, 5.5rem);
-  z-index: 2;
-  transform: translateX(-50%);
-  opacity: calc(1 - var(--p) * 2.6);
-}
-
+/* ---------- the way down ---------- */
 .hero__cue {
-  display: flex;
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.9rem;
-  color: var(--hero-fg);
-  transition: color var(--scene-fade, 10s) var(--ease-soft);
-}
-.hero__cue-label {
+  gap: 0.45rem;
   font-family: var(--sans);
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   font-weight: 500;
-  letter-spacing: 0.28em;
+  letter-spacing: 0.26em;
   text-transform: uppercase;
-  opacity: 0.78;
-  text-shadow: var(--hero-halo);
-  transition:
-    opacity 420ms var(--ease),
-    text-shadow var(--scene-fade, 10s) var(--ease-soft);
-}
-.hero__cue-arrow {
-  opacity: 0.62;
-  transition: opacity 420ms var(--ease), transform 620ms var(--ease);
-}
-.hero__cue:hover .hero__cue-label,
-.hero__cue:focus-visible .hero__cue-label { opacity: 1; }
-.hero__cue:hover .hero__cue-arrow,
-.hero__cue:focus-visible .hero__cue-arrow {
-  opacity: 1;
-  transform: translateY(5px);
-}
-
-/* the torn edge at the foot of the hero on a phone lives in styles/hero-tear.css,
-   because the wood on About tears the same way */
-
-/* Scrolled past. The breathing frame and the drifting light are both
-   infinite, and .hero__light blends with what is under it, so left running
-   they cost frames for the whole length of the page with nobody watching.
-   The parallax layer gives up its compositor hint at the same time.
-   Hero.jsx puts this class on as the hero leaves the viewport. */
-.hero.is-away .hero__frame,
-.hero.is-away .hero__light {
-  animation-play-state: paused;
-}
-.hero.is-away .hero__parallax { will-change: auto; }
-
-/* ==========================================================================
-   The same four moves, handed to the compositor.
-
-   Everything above drives the road, the veil, the copy and the cue from
-   --p, a custom property JavaScript writes on every scrolled frame. That
-   works, but a custom property change is a style change: the browser
-   recalculates the hero's styles and REPAINTS the copy — full-width text
-   carrying a shadow — sixty times a second, on the main thread, which is
-   what made the headline stutter while the road behind it stayed smooth.
-
-   Where the browser can drive an animation from scroll position instead,
-   these four keyframe sets say exactly the same thing and run off the main
-   thread: nothing is recalculated and nothing is repainted, the compositor
-   just reads the scroll offset. The hero carries a view timeline and the
-   range is its own exit — 0% when its top edge meets the top of the
-   viewport, 100% when its bottom edge does, which is precisely
-   scrollY / heroHeight, the formula --p uses. Hero.jsx stops writing --p at
-   all when this is supported.
-   ========================================================================== */
-
-@supports (animation-timeline: view()) {
-  .hero {
-    view-timeline-name: --hero-exit;
-    view-timeline-axis: block;
-  }
-
-  .hero__parallax,
-  .hero__veil::after,
-  .hero__content,
-  .hero__cue-slot {
-    animation-timing-function: linear;
-    animation-fill-mode: both;
-    animation-timeline: --hero-exit;
-    animation-range: exit 0% exit 100%;
-  }
-
-  .hero__parallax    { animation-name: heroTravel; }
-  .hero__veil::after { animation-name: heroDeepen; }
-  .hero__content     { animation-name: heroCopyAway; }
-  .hero__cue-slot    { animation-name: heroCueAway; }
-}
-
-/* scale(1 + p * 0.08) and translateY(p * 5vh) */
-@keyframes heroTravel {
-  from { transform: scale(1)    translate3d(0, 0,   0); }
-  to   { transform: scale(1.08) translate3d(0, 5vh, 0); }
-}
-
-/* opacity p * 0.5 */
-@keyframes heroDeepen {
-  from { opacity: 0; }
-  to   { opacity: 0.5; }
-}
-
-/* opacity 1 - p * 1.55, which reaches nothing at p = 0.6452, and
-   translateY(p * 2.4vh), which keeps going to the end */
-@keyframes heroCopyAway {
-  0%      { opacity: 1; transform: translate3d(0, 0, 0); }
-  64.52%  { opacity: 0; transform: translate3d(0, 1.548vh, 0); }
-  100%    { opacity: 0; transform: translate3d(0, 2.4vh, 0); }
-}
-
-/* opacity 1 - p * 2.6, which reaches nothing at p = 0.3846 */
-@keyframes heroCueAway {
-  0%     { opacity: 1; }
-  38.46% { opacity: 0; }
-  100%   { opacity: 0; }
-}
-
-/* ==========================================================================
-   Entrance — image, then eyebrow, headline, copy, cue.
-   ========================================================================== */
-
-.hero__eyebrow,
-.hero__line,
-.hero__supporting,
-.hero__cue {
+  color: var(--light-soft);
   opacity: 0;
+  transition: opacity 900ms var(--ease), color 320ms var(--ease);
+}
+.hero.is-ready .hero__cue { opacity: 1; transition-delay: 900ms; }
+.hero__cue:hover { color: var(--gold-on-dark); }
+.hero__cue svg { animation: hero-nudge 2.8s var(--ease-soft) infinite; }
+
+@keyframes hero-nudge {
+  0%, 62%, 100% { transform: translateY(0); }
+  78%           { transform: translateY(5px); }
 }
 
-.is-entered .hero__eyebrow   { animation: heroRise 1000ms var(--ease)  560ms both; }
-.is-entered .hero__line--1   { animation: heroRise 1150ms var(--ease)  700ms both; }
-.is-entered .hero__line--2   { animation: heroRise 1150ms var(--ease)  830ms both; }
-.is-entered .hero__supporting{ animation: heroRise 1150ms var(--ease) 1010ms both; }
-.is-entered .hero__cue       { animation: heroRise 1150ms var(--ease) 1280ms both; }
-
-@keyframes heroRise {
-  from { opacity: 0; transform: translate3d(0, 18px, 0); }
-  to   { opacity: 1; transform: none; }
+/* the tear belongs to the sheet below, so it is pinned to the hero's foot */
+.hero__tear {
+  top: auto;
+  bottom: -1px;
+  z-index: 3;
 }
 
-@keyframes heroBreathe {
-  from { transform: scale(1)     translate3d(0, 0, 0); }
-  to   { transform: scale(1.075) translate3d(-1.2%, 0.8%, 0); }
-}
-
-@keyframes heroLight {
-  0%   { opacity: 0.42; transform: translate3d(-4%, 1%, 0) scale(1); }
-  50%  { opacity: 0.86; transform: translate3d(3%, -2%, 0) scale(1.1); }
-  100% { opacity: 0.5;  transform: translate3d(7%, 2%, 0) scale(1.04); }
-}
-
-/* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .hero__media { opacity: 1; }
-  .hero__frame,
-  .hero__light { animation: none; }
-  .hero__light { opacity: 0.5; }
-  .hero__image { transform: none; }
-  .hero__content,
-  .hero__cue-slot { opacity: 1; transform: translateX(0); }
-  .hero__cue-slot { transform: translateX(-50%); }
-  .hero__eyebrow,
-  .hero__line,
-  .hero__supporting,
-  .hero__cue { opacity: 1; animation: none; }
-}
-
-/* On a phone the copy sits a little above the middle of the road rather
-   than on it — the eye lands higher on a tall frame, and the cue below
-   gets its own room. The lift is a margin, so it never touches the
-   transform the scroll-linked fade drives. */
-@media (max-width: 900px) {
-  .hero__content { margin-top: -7vh; }
-  /* the supporting line sits higher on a tall frame, and a narrow oval on a
-     narrow screen reads as a spot — so the mist band under it rises and
-     runs the width of the road */
-  .hero { --hero-mist-y: 56%; --hero-mist-w: 110%; }
-}
-
-/* ---------- short landscape phones: keep the copy breathing room ---------- */
-@media (max-height: 600px) and (max-width: 900px) {
-  .hero__content { margin-top: 0; }
-  .hero__cue-slot { bottom: 1.75rem; }
-  .hero__title { font-size: clamp(2rem, 7vw, 3rem); }
+  .hero__drift { animation: none; }
+  .hero__cue svg { animation: none; }
 }

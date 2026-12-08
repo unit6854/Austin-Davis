@@ -4,61 +4,25 @@ import './SeasonalBackground.css';
 /* ==========================================================================
    Seasonal background — one camera, left in place while the year goes past.
 
-   Everything you would want to tune for the road lives in the block below.
-   Another page can run its own year through the same camera by passing a
-   `cycle` and `scenes` of its own — the About page does, through the wood.
+   A caller hands it a `cycle` — the frames in order, with how long each
+   holds and how long it takes to arrive — and the `scenes` those frames
+   name. The About page runs the wood through it, a year at a time.
    ========================================================================== */
-
-/**
- * The cycle, in order. `hold` is how long a frame sits fully visible;
- * `fade` is how long the crossfade INTO that frame takes.
- *
- * Day and night are folded into this one timeline because only the summer
- * scene has a night photograph — see SEASONS below. The fades in and out of
- * night are deliberately much longer than a season change, so dusk and dawn
- * feel like the light going rather than a picture being swapped.
- */
-const CYCLE = [
-  { season: 'summer', hold: 5000, fade: 4000 },
-  { season: 'summer-night', hold: 5000, fade: 5000 }, // dusk, a touch slower
-  { season: 'autumn', hold: 5000, fade: 5000 }, // dawn
-  { season: 'winter', hold: 5000, fade: 4000 },
-  { season: 'spring', hold: 5000, fade: 4000 }, // the thaw, then round again
-];
 
 /** Slow in, a little acceleration, a long settle. */
 const EASE = 'cubic-bezier(0.45, 0.02, 0.25, 1)';
 
-const WIDTHS = [880, 1280, 1684];
-
-/** the road's frames, each cut at three widths */
-const road = (file) => ({
-  src: `/images/seasons/${file}-1280.webp`,
-  srcset: WIDTHS.map((w) => `/images/seasons/${file}-${w}.webp ${w}w`).join(', '),
-  width: 1684,
-  height: 934,
-});
-
-/**
- * The scenes themselves.
- *
- * `light` marks a scene bright enough that cream type would wash out on it;
- * the hero's copy crosses to ink over those. To add a scene: convert the
- * source to `public/images/seasons/<file>-{880,1280,1684}.webp`, add it here,
- * and put a frame in CYCLE where it belongs in the year.
- *
- * A scene is `{ src, srcset?, width, height, light, alt }`; a page bringing
- * its own scenes can leave srcset out and serve one file.
+/*
+ * This used to carry a cycle of its own — the road through the seasons,
+ * five photographs, which is what the homepage opened on until the rebuild
+ * of December 2026 replaced it with one still photograph. The only caller
+ * left is the wood at the head of the About page, and it brings its own
+ * frames, so the defaults were five sets of three photographs that nothing
+ * could reach and the deploy carried anyway. `cycle` and `scenes` are
+ * required now, which is also how it should have been written: a component
+ * that silently falls back to a picture the caller never asked for is a
+ * component that will one day show it.
  */
-const SEASONS = {
-  summer: { ...road('summer'), light: false, alt: 'The road in summer, at sunrise, past an open cotton field.' },
-  'summer-night': { ...road('summer-night'), light: false, alt: 'The same road at night under a full moon, the farmhouse windows lit.' },
-  autumn: { ...road('autumn'), light: false, alt: 'The same road in autumn, the trees turned red and the road covered in leaves.' },
-  winter: { ...road('winter'), light: true, alt: 'The same road in winter, snow over the field, the road and the bare trees.' },
-  spring: { ...road('spring'), light: true, alt: 'The same road in spring, the trees in new leaf and wildflowers along the verge.' },
-};
-
-export const FIRST_SEASON = SEASONS[CYCLE[0].season];
 
 /** point an image layer at a scene — with its srcset where it has one */
 function show(el, scene) {
@@ -77,14 +41,14 @@ function show(el, scene) {
 /**
  * @param {object} props
  * @param {() => void} [props.onReady]  called once the first frame is painted
- * @param {Array}  [props.cycle]   the frames in order — defaults to the road's year
- * @param {object} [props.scenes]  the scenes the cycle names — defaults to the road's
+ * @param {Array}  props.cycle     the frames in order
+ * @param {object} props.scenes    the scenes the cycle names
  * @param {string} [props.className]
  */
 export default function SeasonalBackground({
   onReady,
-  cycle = CYCLE,
-  scenes = SEASONS,
+  cycle,
+  scenes,
   className = '',
 }) {
   /* Two layers, created once and reused for the whole life of the page. The

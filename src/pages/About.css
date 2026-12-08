@@ -7,13 +7,12 @@
   background: var(--ink-900);
 }
 
-/* The footer's tear is transparent above its ragged line, so the wall has
-   to run on underneath it: the ground is given the tear's height and pulled
-   back by the same amount, so the page is no taller for it. */
-.about .ground {
-  padding-bottom: calc(var(--tear) + 2px);
-  margin-bottom: calc((var(--tear) + 2px) * -1);
-}
+/* The wall used to have to run on under the footer's tear, because About
+   was the one page that put Join the Journey inside its own Ground. It
+   doesn't any more: the band stands below every route, carries the
+   photographed gate, and handles the overhang itself (PageBackground.css).
+   The rule that padded and pulled the ground back by the tear's height is
+   gone with it. */
 
 /* ==========================================================================
    The wood. The same shape as the road: a full-window photograph that
@@ -150,22 +149,16 @@
 }
 
 /* the light runs out at the foot of the frame, into the wall below */
-.about-hero__dusk {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  z-index: 1;
-  height: 30%;
-  background: linear-gradient(
-    180deg,
-    rgba(15, 14, 10, 0) 0%,
-    rgba(15, 14, 10, 0.38) 42%,
-    rgba(15, 14, 10, 0.82) 76%,
-    #0F0E0A 100%
-  );
-  pointer-events: none;
-}
+/* The foot of the wood used to run out into the dark wall below it. The page
+   is read on paper now, so the light comes up instead of going down: the
+   frame lifts to the colour of the sheet it hands over to, and the join
+   between the photograph and the paper is a gradient rather than a cut. */
+/* The bottom third of the photograph used to be faded up to the paper
+   colour, so the hero handed over on a gradient rather than on a ruled
+   line. The handover is a torn sheet now (components/Ground, PaperTear),
+   and the fade only emptied the picture out directly above it — the
+   photograph should be a photograph right up to the place it is torn.
+   Removed 2026-12-05 along with the element. */
 
 /* ---------- the copy, in the clearing ----------
    The frame is scaled to the window's height, so everything in it is a
@@ -471,57 +464,34 @@
   padding-block: clamp(1rem, 3vw, 2.5rem) clamp(3rem, 7vw, 5.5rem);
 }
 
+/* a reading column, not a layout — these are three paragraphs of a letter */
 .about-lines__inner {
-  max-width: 64rem;
+  max-width: 43rem;
   margin-inline: auto;
 }
 
-.about-lines__item {
-  /* the space between the rule at the top of an item and its line */
-  --below-rule: clamp(2rem, 4.2vw, 3.25rem);
-
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-  column-gap: clamp(1.5rem, 5vw, 5rem);
-  align-items: start;
-  padding: 0 0 clamp(2.25rem, 4.6vw, 3.5rem);
-}
-
-/* the rule lives at the top of each item; the margin is the space below it */
+/* one rule above the passage and one below it, nothing between */
 .about-lines__rule {
-  grid-column: 1 / -1;
-  margin: 0 0 var(--below-rule);
+  margin: 0;
 }
 
-.about-lines__line {
+.about-lines__para {
   font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(1.75rem, 3.6vw, 2.875rem);
-  line-height: 1.12;
-  letter-spacing: -0.012em;
+  font-size: clamp(1.1875rem, 1.9vw, 1.4375rem);
+  line-height: 1.78;
   color: var(--cream);
-  text-wrap: balance;
-}
-
-.about-lines__words {
-  /* sit the first line of the words on the big line's first baseline */
-  padding-top: 0.55em;
-  max-width: 30rem;
-  font-size: clamp(1rem, 1.5vw, 1.1875rem);
-  line-height: 1.72;
-  color: var(--cream-dim);
   text-wrap: pretty;
+  margin: 0;
+  padding-block: clamp(1.1rem, 2.2vw, 1.6rem);
 }
 
-/* a number in the margin, by hand, level with the top of its line */
-.about-lines__count {
-  position: absolute;
-  left: -2.75rem;
-  top: calc(var(--below-rule) + 0.45em);
-  font-size: 1.125rem;
-  color: rgba(188, 144, 87, 0.7);
-  transform: rotate(-4deg);
+.about-lines__para:first-of-type {
+  padding-top: clamp(2.25rem, 4.6vw, 3.5rem);
+}
+
+.about-lines__para:last-of-type {
+  padding-bottom: clamp(2.25rem, 4.6vw, 3.5rem);
 }
 
 /* ==========================================================================
@@ -604,12 +574,11 @@
   .print { max-width: 19rem; margin-inline: 0 auto; }
   .print__note { bottom: -2.2rem; }
 
-  .about-lines__item {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 0.9rem;
+  /* 18–20px and a long line height: this is the longest read on the page */
+  .about-lines__para {
+    font-size: 1.1875rem;
+    line-height: 1.8;
   }
-  .about-lines__words { padding-top: 0; }
-  .about-lines__count { display: none; }
 }
 
 

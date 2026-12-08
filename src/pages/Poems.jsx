@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Reveal from '../components/Reveal.jsx';
-import PageBackground from '../components/PageBackground.jsx';
+import PageHead from '../components/PageHead.jsx';
 import PoemSheet from '../components/PoemSheet.jsx';
 import Sheet from '../components/Sheet.jsx';
 import ReturnNote from '../components/ReturnNote.jsx';
@@ -94,24 +94,13 @@ export default function Poems() {
   const next = index >= 0 ? POEMS[index + 1] : null;
 
   return (
-    <article className="page grain page--scene poems">
-      <PageBackground scene={page.scene} />
-
-      <div className="shell page__inner">
-        <Reveal as="p" className="eyebrow">
-          {page.eyebrow}
-        </Reveal>
-
-        <Reveal as="h1" className="page__title" delay={90}>
-          {page.title}
-        </Reveal>
-
-        <Reveal as="p" className="page__intro" delay={170}>
-          {page.intro}
-        </Reveal>
-
-        <Reveal className="rule-draw page__rule" delay={240} />
-      </div>
+    <article className="page on-paper grain poems">
+      <PageHead
+        scene={page.scene}
+        eyebrow={page.eyebrow}
+        title={page.title}
+        intro={page.intro}
+      />
 
       {/* ---------- the leaves ---------- */}
       <div
@@ -161,9 +150,14 @@ export default function Poems() {
 
                     <span className="leaf__first">{entry.stanzas[0][0]}</span>
 
-                    <span className="hand leaf__date">
-                      {when ? `${when.month} ${when.year}` : 'undated'}
-                    </span>
+                    {/* A poem with no date simply carries no date. It used
+                        to say "undated", which told the reader nothing and
+                        marked two poems as somehow incomplete. */}
+                    {when ? (
+                      <span className="hand leaf__date">
+                        {when.month} {when.year}
+                      </span>
+                    ) : null}
                   </Sheet>
                 </button>
               </Reveal>

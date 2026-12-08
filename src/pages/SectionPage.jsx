@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Reveal from '../components/Reveal.jsx';
-import PageBackground from '../components/PageBackground.jsx';
+import PageHead from '../components/PageHead.jsx';
 import { STORIES, formatDate } from '../content/site.js';
 import './Page.css';
 
@@ -18,24 +18,10 @@ export default function SectionPage({
   }, [eyebrow]);
 
   return (
-    <article className={`page grain${scene ? ' page--scene' : ''}`}>
-      {scene ? <PageBackground scene={scene} /> : null}
+    <article className="page on-paper grain">
+      <PageHead scene={scene} eyebrow={eyebrow} title={title} intro={intro} />
 
       <div className="shell page__inner">
-        <Reveal as="p" className="eyebrow">
-          {eyebrow}
-        </Reveal>
-
-        <Reveal as="h1" className="page__title" delay={90}>
-          {title}
-        </Reveal>
-
-        <Reveal as="p" className="page__intro" delay={170}>
-          {intro}
-        </Reveal>
-
-        <Reveal className="rule-draw page__rule" delay={240} />
-
         {showStories
           ? STORIES.map((story, index) => {
               const when = formatDate(story.date);
@@ -44,12 +30,13 @@ export default function SectionPage({
                 <Reveal
                   key={story.slug}
                   className="page__list"
-                  delay={300 + index * 80}
+                  delay={index * 80}
                 >
                   <Link to={`/stories/${story.slug}`} className="entry">
+                    {/* the date alone: "First story" and "Second story"
+                        came off on 2026-12-04 — a list that numbers itself
+                        reads like a syllabus */}
                     <p className="entry__eyebrow">
-                      {story.eyebrow}
-                      <span aria-hidden="true"> · </span>
                       <time dateTime={story.date}>
                         {when.month} {when.year}
                       </time>
@@ -84,7 +71,7 @@ export default function SectionPage({
         <Reveal
           as="p"
           className="page__empty"
-          delay={showStories ? 380 + STORIES.length * 80 : 300}
+          delay={showStories ? 80 + STORIES.length * 80 : 0}
         >
           {empty}
         </Reveal>

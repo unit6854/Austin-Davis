@@ -1,4 +1,11 @@
 .page-transition {
+  /* The page's own ground, and the one thing between the writing and the
+     dark the document is laid on. It matters at exactly one place: the
+     band at the foot of every page stands a torn edge's height clear of
+     the paper above it, and that gap is margin — so whatever is behind
+     this element shows through it. It has to be paper. */
+  background: var(--paper);
+
   transition:
     opacity 420ms var(--ease),
     transform 420ms var(--ease);

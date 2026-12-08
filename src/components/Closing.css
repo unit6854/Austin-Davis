@@ -1,0 +1,91 @@
+/* ==========================================================================
+   The closing field — the dark every page ends on.
+   ========================================================================== */
+
+.closing {
+  position: relative;
+  /* room at the top for the torn edge to hang over the paper above */
+  margin-top: var(--rip);
+  background: var(--espresso);
+  color: var(--light);
+  isolation: isolate;
+
+  /* Nothing is clipped here, deliberately. The torn edge hangs above this
+     box — that is the whole point of it — so a clip of any kind cuts the
+     tear off and leaves the paper meeting the dark on a straight line with
+     a stray squiggle below it. And the lamp inside cannot be clipped by a
+     scrollport either, because a sticky child measures itself against the
+     nearest one and would never move. The lamp is sticky, so it can only
+     ever overhang the foot of the band by the few pixels the band falls
+     short of a window — onto the body, which is this same espresso. */
+}
+
+/* Under the weather, not over it.
+
+   The torn sheet is drawn with the sheet's whole body below the edge, not
+   just the 104px of box it is given — the SVG deliberately paints outside
+   itself so the filters can fray. Over the top of the band that body is an
+   opaque slab of espresso about 130px deep, and it was sitting above the
+   lamp and above the content: it blocked the glow in a dead straight line
+   across the full width, and the first line of the band's heading was
+   painted over. Underneath everything it is invisible where it overlaps,
+   which is what it should be, and it still hangs over the paper above,
+   because the whole band paints after the sheet does. */
+.closing__tear { z-index: 0; }
+
+/* ---------- the weather ----------
+   Clipped to the band and laid under the content. The lamp is sticky inside
+   it, so it holds its place in the window while the sign-off moves past —
+   a light in the room, not a shape on the wall. */
+.closing__field {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  /* no overflow of its own — the band clips, and a scrollport here would
+     pin the sticky lamp to this box and stop it moving. See .closing. */
+  pointer-events: none;
+}
+
+.closing__lamp {
+  position: sticky;
+  top: 0;
+  display: block;
+  height: 100vh;
+  height: 100svh;
+  background:
+    radial-gradient(
+      46% 62% at 14% 62%,
+      rgba(231, 190, 124, 0.17),
+      rgba(231, 190, 124, 0.05) 44%,
+      rgba(231, 190, 124, 0) 72%
+    ),
+    radial-gradient(
+      70% 50% at 78% 8%,
+      rgba(142, 86, 36, 0.14),
+      rgba(142, 86, 36, 0) 64%
+    );
+}
+
+.closing__grain {
+  position: absolute;
+  inset: 0;
+  background-image: var(--noise);
+  background-size: 180px 180px;
+  opacity: 0.045;
+}
+
+.closing__inner {
+  position: relative;
+  z-index: 2;
+}
+
+/* The line the navigation watches. It is lifted clear of the band's own box
+   because the dark does not start there — the torn edge hangs about half its
+   height above it, and a bar that waited for the box left a cream strip
+   lying across the first fifty pixels of the dark. */
+.closing .paper-mark {
+  position: absolute;
+  top: -48px;
+  left: 0;
+  right: 0;
+}

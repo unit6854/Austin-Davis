@@ -9,10 +9,13 @@
     <meta name="description" content="Reflections on life, family, time, and the things we don't understand until much later. Writing by Austin Davis." />
     <meta name="author" content="Austin Davis" />
 
+    <link rel="canonical" href="https://austinrdavis.com/" />
+
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Austin Davis — Stories about remembering how to live." />
     <meta property="og:description" content="Reflections on life, family, time, and the things we don't understand until much later." />
-    <meta property="og:image" content="/images/seasons/summer-1280.webp" />
+    <meta property="og:image" content="https://austinrdavis.com/images/hero/wood-1600.webp" />
+    <meta property="og:url" content="https://austinrdavis.com/" />
     <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -28,11 +31,18 @@
     <link rel="preload" as="font" type="font/woff2" crossorigin
       href="/fonts/ephesis-400.woff2" />
 
+    <!-- The hero photograph: the one image on the site worth fetching before
+         the bundle has even parsed, because it IS the first screen. It must
+         match components/Hero exactly — src, srcset and sizes — or the
+         browser preloads one file and the page then asks for another.
+         Pointed at the seasonal road until 2026-12-05; the hero is a single
+         photograph now (content/site.js, HERO.photo), WebP at four widths
+         since 2026-12-06. -->
     <link
       rel="preload"
       as="image"
-      href="/images/seasons/summer-1280.webp"
-      imagesrcset="/images/seasons/summer-880.webp 880w, /images/seasons/summer-1280.webp 1280w, /images/seasons/summer-1684.webp 1684w"
+      href="/images/hero/wood-1600.webp"
+      imagesrcset="/images/hero/wood-1100.webp 1100w, /images/hero/wood-1600.webp 1600w, /images/hero/wood-2400.webp 2400w, /images/hero/wood-3200.webp 3200w"
       imagesizes="100vw"
       fetchpriority="high"
     />

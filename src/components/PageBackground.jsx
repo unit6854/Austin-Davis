@@ -56,7 +56,7 @@ export { SCENES, WIDTHS, srcsetFor };
  *   used by the Join the Journey band, which is its own dark surface and
  *   wants the photograph inside it rather than behind the whole viewport.
  */
-export default function PageBackground({ scene, inline = false }) {
+export default function PageBackground({ scene, inline = false, band = false }) {
   /* The portal needs a document, and the pages are prerendered to HTML at
      build time where there is not one. It also has to match on the first
      client render for hydration to line up, so it waits a beat either way —
@@ -69,7 +69,7 @@ export default function PageBackground({ scene, inline = false }) {
 
   const layer = (
     <div
-      className={`page-bg${inline ? ' page-bg--inline' : ''}`}
+      className={`page-bg${inline ? ' page-bg--inline' : ''}${band ? ' page-bg--band' : ''}`}
       data-scene={scene}
       aria-hidden="true"
     >
@@ -83,8 +83,15 @@ export default function PageBackground({ scene, inline = false }) {
           width="1684"
           height="933"
           decoding="async"
-          fetchPriority={inline ? 'low' : 'high'}
-          loading={inline ? 'lazy' : 'eager'}
+          /* A banded head is the first thing on an interior page — it is
+             the hero, and it is asked for at once. `inline` used to mean
+             "far down the page, take your time", because the only inline
+             caller was the Join the Journey band at the foot; that band
+             stands on paper now, and the only thing left inline is the head,
+             which arriving late leaves a grey rectangle where the
+             photograph should be. */
+          fetchPriority={inline && !band ? 'low' : 'high'}
+          loading={inline && !band ? 'lazy' : 'eager'}
         />
       </div>
       <div className="page-bg__veil" />

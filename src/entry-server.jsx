@@ -1,7 +1,7 @@
 import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom';
 import App from './App.jsx';
-import { PAGES, STORIES, POEMS } from './content/site.js';
+import { PAGES, STORIES, POEMS, HERO, SOCIAL_LINKS, CONTACT, FOOTER } from './content/site.js';
 import { SCENES, WIDTHS } from './components/PageBackground.jsx';
 import { ABOUT_SCENE } from './pages/About.jsx';
 
@@ -10,6 +10,34 @@ import { ABOUT_SCENE } from './pages/About.jsx';
  * Nothing here runs in the browser.
  */
 
+/**
+ * Who is writing this, said once in a form a machine can read.
+ *
+ * Search engines and the answer engines built on them do not read a page
+ * the way a reader does: they look for a statement of what the thing is and
+ * who made it. Everything here is already on the site in English — the name,
+ * the address, what he writes, where else he is — and nothing is claimed
+ * that is not. `@id` is what lets a story say "by this person" and mean the
+ * same person each time rather than a name that happens to match.
+ *
+ * The site's own URL is filled in by the prerenderer, which is the only
+ * place that knows it.
+ */
+export function authorFor(site) {
+  return {
+    '@type': 'Person',
+    '@id': `${site}/#austin`,
+    name: FOOTER.name,
+    url: `${site}/about`,
+    email: `mailto:${CONTACT.email}`,
+    jobTitle: 'Writer',
+    description:
+      'Austin Davis writes stories and poems about family, memory, loss, and the things we understand long after they happen.',
+    knowsAbout: ['Writing', 'Poetry', 'Short stories', 'Memory', 'Grief', 'Family'],
+    sameAs: [...SOCIAL_LINKS.map((s) => s.href), FOOTER.substack.href, 'https://adlogic.tech'],
+  };
+}
+
 /** Every address the site answers on, with the head it should be served with. */
 export const ROUTES = [
   {
@@ -17,20 +45,40 @@ export const ROUTES = [
     title: 'Austin Davis — Stories about remembering how to live.',
     description:
       'Reflections on life, family, time, and the things we don’t understand until much later. Writing by Austin Davis.',
-    image: '/images/seasons/summer-1280.webp',
-    /* the road, which the homepage opens on */
-    preload: '/images/seasons/summer',
+    image: HERO.photo.src,
+    /* the photograph the homepage opens on — the one picture on the site
+       worth fetching before the bundle has parsed. It carries four widths of
+       its own under a name of its own, so it is spelled out here rather
+       than cut by the -<w>.webp convention the scenes use. */
+    preload: { href: HERO.photo.src, srcset: HERO.photo.srcset },
   },
-  ...Object.entries(PAGES).map(([key, page]) => ({
-    path: `/${key}`,
-    title: `${page.eyebrow} — Austin Davis`,
-    description: page.intro,
-    image: SCENES[page.scene]?.base
-      ? `${SCENES[page.scene].base}-1280.webp`
-      : ABOUT_SCENE.src,
-    /* a scene cut at the three widths, or — the wood on About — one file */
-    preload: SCENES[page.scene]?.base ?? { href: ABOUT_SCENE.src },
-  })),
+  /* The key is the address: PAGES.about is /about, PAGES['start-here'] is
+     /start-here. A page with a `scene` stands on that photograph and
+     preloads it; About stands on the wood, which is one file; Building and
+     Contact's heading stand on no photograph at all, so there is nothing to
+     preload and the road is what a link to them previews as. */
+  ...Object.entries(PAGES).map(([key, page]) => {
+    const scene = SCENES[page.scene];
+    const onTheWood = key === 'about';
+
+    return {
+      path: `/${key}`,
+      title: `${page.eyebrow} — Austin Davis`,
+      description: page.intro,
+      image: scene
+        ? `${scene.base}-1280.webp`
+        : onTheWood
+          ? ABOUT_SCENE.src
+          : `${SCENES.road.base}-1280.webp`,
+      /* the wood carries a srcset of its own, so the preload has to carry
+         the same one — otherwise the browser fetches the 1280 cut here and
+         the element then asks for whichever width it actually wants, and
+         the page pays for two */
+      preload:
+        scene?.base ??
+        (onTheWood ? { href: ABOUT_SCENE.src, srcset: ABOUT_SCENE.srcset } : undefined),
+    };
+  }),
   ...POEMS.map((poem) => ({
     path: `/poems/${poem.slug}`,
     title: `${poem.title} — Austin Davis`,
@@ -62,6 +110,94 @@ export const ROUTES = [
 
 /** the widths every scene is cut at, for the preload's srcset */
 export const IMAGE_WIDTHS = WIDTHS;
+
+/**
+ * The page itself, said in the same machine-readable form — see authorFor.
+ *
+ * A story is an Article and a poem is a Poem, because they are not the same
+ * object and the difference is the one thing a machine cannot infer from
+ * the words. Every other address is a WebPage. All of them point at the one
+ * Person above rather than repeating him, and the homepage carries the
+ * WebSite so there is a single thing for the name of the site to belong to.
+ */
+export function schemaFor(route, site) {
+  const author = { '@id': `${site}/#austin` };
+  const url = site + route.path;
+
+  const page = {
+    '@type': 'WebPage',
+    '@id': `${url}#page`,
+    url,
+    name: route.title,
+    description: route.description,
+    isPartOf: { '@id': `${site}/#site` },
+    primaryImageOfPage: site + route.image,
+    inLanguage: 'en-US',
+  };
+
+  const story = STORIES.find((s) => route.path === `/stories/${s.slug}`);
+  if (story) {
+    return [
+      page,
+      {
+        '@type': 'Article',
+        '@id': `${url}#article`,
+        headline: story.title,
+        description: story.description,
+        datePublished: story.date,
+        author,
+        publisher: author,
+        mainEntityOfPage: { '@id': `${url}#page` },
+        image: site + route.image,
+        articleSection: 'Stories',
+        inLanguage: 'en-US',
+      },
+    ];
+  }
+
+  const poem = POEMS.find((p) => route.path === `/poems/${p.slug}`);
+  if (poem) {
+    return [
+      page,
+      {
+        '@type': 'Poem',
+        '@id': `${url}#poem`,
+        name: poem.title,
+        headline: poem.title,
+        /* the opening, which is what a search result shows and what a
+           reader recognises — not the whole poem, which belongs on the
+           page and nowhere else */
+        abstract: poem.stanzas[0].slice(0, 2).join(' / '),
+        ...(poem.date ? { datePublished: poem.date } : null),
+        author,
+        publisher: author,
+        mainEntityOfPage: { '@id': `${url}#page` },
+        genre: 'Poetry',
+        inLanguage: 'en-US',
+      },
+    ];
+  }
+
+  if (route.path === '/') {
+    return [
+      {
+        '@type': 'WebSite',
+        '@id': `${site}/#site`,
+        url: site,
+        name: 'Austin Davis',
+        description: route.description,
+        publisher: author,
+        inLanguage: 'en-US',
+      },
+      { ...page, '@type': ['WebPage', 'CollectionPage'] },
+      authorFor(site),
+    ];
+  }
+
+  if (route.path === '/about') return [page, authorFor(site)];
+
+  return [page];
+}
 
 export function render(url) {
   return renderToString(

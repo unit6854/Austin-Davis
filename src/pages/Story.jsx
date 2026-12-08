@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import Reveal from '../components/Reveal.jsx';
 import Dateline from '../components/Dateline.jsx';
 import Sheet from '../components/Sheet.jsx';
-import PageBackground from '../components/PageBackground.jsx';
+import PageHead from '../components/PageHead.jsx';
 import ReturnNote from '../components/ReturnNote.jsx';
 import NotFound from './NotFound.jsx';
 import { STORIES } from '../content/site.js';
@@ -23,26 +23,21 @@ export default function Story() {
   if (!story) return <NotFound />;
 
   return (
-    <article className="page grain page--scene">
-      <PageBackground scene="stories" />
+    <article className="page on-paper grain">
+      {/* the title stands in the photograph; the writing is read on the
+          paper under it. `eyebrow` used to be "First story" / "Second
+          story" and came off on 2026-12-04. */}
+      <PageHead
+        scene="stories"
+        eyebrow="Story"
+        title={story.title}
+        intro={story.description}
+      />
 
       <div className="shell page__inner">
-        <Reveal as="p" className="story-page__meta">
-          {story.eyebrow}
-        </Reveal>
-
-        <Reveal as="h1" className="story-page__title" delay={90}>
-          {story.title}
-        </Reveal>
-
-        <Reveal as="p" className="story-page__standfirst" delay={170}>
-          {story.description}
-        </Reveal>
-
-        <Reveal delay={250}>
+        <Reveal>
           <Dateline iso={story.date} />
         </Reveal>
-
       </div>
 
       <div className="shell story-page__paper" ref={paperRef}>

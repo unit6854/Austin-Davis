@@ -36,6 +36,25 @@
   z-index: 1;
 }
 
+/* ...but the torn edge is not one of the ground's children in that sense:
+   it stands above the ground's own box, over what is behind it, and the
+   rule above would otherwise flatten it into the stack. */
+.ground > .tear {
+  position: absolute;
+  z-index: 3;
+}
+
+/* the 1px mark at the top of the ground that tells the navigation when the
+   paper has reached it — see Ground.jsx */
+.ground__sentinel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
 /* ---------- the wall: cloud, tooth, and a slow vertical grade ---------- */
 .ground__wall {
   position: absolute;
@@ -140,5 +159,63 @@
     rgba(8, 8, 6, 0) 42%,
     rgba(8, 8, 6, 0.34) 76%,
     rgba(8, 8, 6, 0.62) 100%
+  );
+}
+
+/* ==========================================================================
+   The same ground in paper.
+
+   Every layer below does the job its dark twin does, in the values a sheet
+   of warm ivory needs: the grade runs light rather than deep, the cloud
+   multiplies a faint warmth into the sheet instead of lifting smoke out of
+   the dark, the tooth is paper fibre at a weight you feel rather than see,
+   and the travelling light warms the middle of the screen without blowing
+   the paper out. The vignette barely closes at all — a heavy one on cream
+   reads as a stain, not a frame.
+   ========================================================================== */
+
+.ground--paper { background-color: var(--paper); }
+
+.ground--paper .ground__wall {
+  /* the page's own stock, not a gradient of three hand-mixed creams: the
+     old one sat half a shade below --paper and read as a different sheet
+     from the one the reader had just been on. Changed 2026-12-05. */
+  background-color: var(--paper);
+  background-image: none;
+}
+
+.ground--paper .ground__cloud {
+  background-color: rgba(150, 122, 78, 0.22);
+  mix-blend-mode: multiply;
+  opacity: 0.3;
+}
+
+.ground--paper .ground__cloud--slow {
+  background-color: rgba(214, 196, 162, 0.5);
+  mix-blend-mode: multiply;
+  opacity: 0.34;
+}
+
+.ground--paper .ground__tooth {
+  background-image: var(--paper-fibre);
+  background-size: 240px 240px;
+  opacity: 0.055;
+}
+
+.ground--paper .ground__lift {
+  background-image: radial-gradient(
+    58% 44% at 50% 44%,
+    rgba(255, 250, 240, 0.5),
+    rgba(255, 248, 235, 0.2) 48%,
+    rgba(255, 246, 230, 0) 78%
+  );
+}
+
+.ground--paper .ground__vignette {
+  background-image: radial-gradient(
+    114% 80% at 50% 50%,
+    rgba(120, 100, 68, 0) 52%,
+    rgba(120, 100, 68, 0.05) 80%,
+    rgba(120, 100, 68, 0.1) 100%
   );
 }
