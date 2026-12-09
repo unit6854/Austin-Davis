@@ -172,3 +172,15 @@ export const STANZAS = [
     'And I think I’m finally beginning to understand.',
   ],
 ];
+
+/**
+ * Where the piece turns, as the indexes of the stanzas a section break comes
+ * before. Nothing is added to the writing: the mark the piece ends on is
+ * drawn in the space that was already there.
+ *
+ *   2  the childhood gives way to church, the reunions, and "you"
+ *   5  the questions begin — "If you were here, I'd ask you some things"
+ *   7  "Now I'm thirty-two", and the piece arrives in the present
+ *   8  the closing movement, what will never be done again without him
+ */
+export const BREAKS = [2, 5, 7, 8];

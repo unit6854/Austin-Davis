@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
 import Sheet from './Sheet.jsx';
 import { formatDate } from '../content/site.js';
 import { observeLines } from '../lib/reveal.js';
@@ -15,18 +14,13 @@ import './PoemSheet.css';
  * photograph; and the sheet takes its own tilt and weathering from its slug,
  * so six of them laid down together never look like six copies.
  *
- * `linked` makes the title a link to the poem's own page — on the poems page,
- * where it is one of several.
+ * `linked` came off on 8 December 2026 with the poems page's leaves: a poem
+ * is only ever shown on its own page now, where its title is the page.
  *
  * `written` has the lines arrive one at a time as the reader scrolls to
  * them — see observeLines — instead of all together with the sheet.
  */
-export default function PoemSheet({
-  poem,
-  linked = false,
-  written = false,
-  headingLevel = 2,
-}) {
+export default function PoemSheet({ poem, written = false, headingLevel = 2 }) {
   const Heading = `h${headingLevel}`;
   const when = poem.date ? formatDate(poem.date) : null;
   const bodyRef = useRef(null);
@@ -39,15 +33,7 @@ export default function PoemSheet({
   return (
     <Sheet seed={poem.slug} className="poem-sheet">
       <header className="poem-sheet__head">
-        <Heading className="poem-sheet__title">
-          {linked ? (
-            <Link to={`/poems/${poem.slug}`} className="poem-sheet__link">
-              {poem.title}
-            </Link>
-          ) : (
-            poem.title
-          )}
-        </Heading>
+        <Heading className="poem-sheet__title">{poem.title}</Heading>
       </header>
 
       {/* data-piece names the source on anything copied out of it — lib/quote.js */}

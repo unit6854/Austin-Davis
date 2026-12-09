@@ -115,9 +115,15 @@ export const WELCOME = {
   ],
 };
 
-import { STANZAS as THE_THINGS_I_DIDNT_UNDERSTAND } from './writing/the-things-i-didnt-understand.js';
+import {
+  STANZAS as THE_THINGS_I_DIDNT_UNDERSTAND,
+  BREAKS as THE_THINGS_I_DIDNT_UNDERSTAND_BREAKS,
+} from './writing/the-things-i-didnt-understand.js';
 import { STANZAS as THE_YEARS_BENEATH_THE_DUST } from './writing/the-years-beneath-the-dust.js';
-import { STANZAS as THE_PEOPLE_I_THOUGHT_WOULD_BE_HERE } from './writing/the-people-i-thought-would-be-here.js';
+import {
+  STANZAS as THE_PEOPLE_I_THOUGHT_WOULD_BE_HERE,
+  BREAKS as THE_PEOPLE_I_THOUGHT_WOULD_BE_HERE_BREAKS,
+} from './writing/the-people-i-thought-would-be-here.js';
 
 /**
  * The published stories, newest first. The full text lives in ./writing/ —
@@ -175,6 +181,7 @@ export const STORIES = [
       'I miss him.',
     ],
     stanzas: THE_PEOPLE_I_THOUGHT_WOULD_BE_HERE,
+    breaks: THE_PEOPLE_I_THOUGHT_WOULD_BE_HERE_BREAKS,
     cta: 'Read the story',
   },
   {
@@ -190,6 +197,7 @@ export const STORIES = [
       'Listening.',
     ],
     stanzas: THE_THINGS_I_DIDNT_UNDERSTAND,
+    breaks: THE_THINGS_I_DIDNT_UNDERSTAND_BREAKS,
     cta: 'Read the story',
   },
 ];
@@ -358,10 +366,6 @@ export const PAGES = {
     title: 'Words I’ve carried with me for years.',
     intro:
       'Some of these were written in a notebook a long time ago and have been waiting since.',
-    /* the hand-written line under the six leaves, before one is picked up */
-    hint: 'Pick one up.',
-    /* the way back up to the leaves from under an open poem */
-    back: 'The other leaves',
     /* the line under everything */
     closing: 'More are still in the notebook.',
   },

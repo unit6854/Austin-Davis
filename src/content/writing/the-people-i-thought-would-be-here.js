@@ -265,3 +265,17 @@ export const STANZAS = [
     'And I wish I had understood sooner how little time we actually had.',
   ],
 ];
+
+/**
+ * Where the piece turns — see the note in the letter to Pop for what these
+ * are. Nothing is added to the writing.
+ *
+ *    2  "Because it isn't just you" — from the friend who died to the ones
+ *       who are still here
+ *    7  "I've lost friends to drugs"
+ *   11  the office, and the present day
+ *   17  "And to the ones who are still here", the address turns again
+ *   20  "Maybe that's why I've started thinking differently about time"
+ *   23  the close
+ */
+export const BREAKS = [2, 7, 11, 17, 20, 23];

@@ -17,8 +17,12 @@ import './PageHead.css';
  *
  * A page with no scene (Building) gets the band without a photograph: it
  * keeps the measure and the rhythm, and simply stands on the paper.
+ *
+ * `full` asks the band to take the picture's own shape where there is room,
+ * so the whole frame is shown rather than a third of it being cut away. The
+ * poems use it; the stories keep the shallower band they were composed on.
  */
-export default function PageHead({ scene, eyebrow, title, intro }) {
+export default function PageHead({ scene, eyebrow, title, intro, full = false }) {
   const footRef = useRef(null);
 
   /* on an interior page the paper starts where this band ends — and on a
@@ -28,7 +32,9 @@ export default function PageHead({ scene, eyebrow, title, intro }) {
 
   return (
     <header
-      className={`page-head${scene ? ' page-head--scene on-dark grain' : ''}`}
+      className={`page-head${scene ? ' page-head--scene on-dark grain' : ''}${
+        scene && full ? ' page-head--full' : ''
+      }`}
     >
       {scene ? <PageBackground scene={scene} inline band /> : null}
 

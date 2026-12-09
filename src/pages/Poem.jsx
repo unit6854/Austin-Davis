@@ -36,7 +36,12 @@ export default function Poem() {
     <article className="page on-paper grain poems">
       {/* Each poem stands on a photograph of its own where it has one;
           the manuscript the poems page shares stays as the fallback. */}
-      <PageHead scene={poem.scene ?? 'poems'} eyebrow="A poem" title={poem.title} />
+      <PageHead
+        scene={poem.scene ?? 'poems'}
+        eyebrow="A poem"
+        title={poem.title}
+        full
+      />
 
       {poem.date ? (
         <div className="shell page__inner">
@@ -46,8 +51,8 @@ export default function Poem() {
         </div>
       ) : null}
 
-      <div className="shell poems__desk" ref={deskRef}>
-        <Reveal className="poems__leaf poems__leaf--single" delay={260}>
+      <div className="shell poem-page__desk" ref={deskRef}>
+        <Reveal className="poem-page__sheet" delay={260}>
           <PoemSheet poem={poem} headingLevel={2} written />
         </Reveal>
       </div>

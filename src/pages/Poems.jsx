@@ -1,97 +1,47 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import Reveal from '../components/Reveal.jsx';
 import PageHead from '../components/PageHead.jsx';
-import PoemSheet from '../components/PoemSheet.jsx';
-import Sheet from '../components/Sheet.jsx';
-import ReturnNote from '../components/ReturnNote.jsx';
-import { glideTo } from '../lib/momentum.js';
 import { PAGES, POEMS, formatDate } from '../content/site.js';
 import './Page.css';
 import './Poems.css';
 
-const BY_SLUG = Object.fromEntries(POEMS.map((poem) => [poem.slug, poem]));
+/* the widths each poem's photograph is cut at — see content/site.js */
+const CARD_WIDTHS = [880, 1280];
 
-/* Each leaf lies at its own angle and its own small drop below the row, so
-   six of them read as put down by hand rather than dealt. Fixed rather than
-   hashed: they were chosen so that no two neighbours lean the same way. */
-const LEAN = [-1.4, 1.1, -0.7, 1.5, -1.1, 0.8];
-const DROP = [0, 0.55, 0.15, 0.35, 0, 0.7];
+const srcSet = (base) =>
+  CARD_WIDTHS.map((w) => `${base}-${w}.webp ${w}w`).join(', ');
 
-/** the poem named in the address, if there is one */
-const fromHash = () => {
-  if (typeof window === 'undefined') return null;
-  const slug = window.location.hash.replace(/^#/, '');
-  return BY_SLUG[slug] ? slug : null;
-};
-
-/** where an element's top should come to rest, allowing for the navigation */
-const restingTop = (el) => {
-  const offset = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-  return el.getBoundingClientRect().top + window.scrollY - offset;
+/** 'January 2010' — the month is as precise as a card needs to be */
+const dateline = (iso) => {
+  if (!iso) return '';
+  const d = formatDate(iso);
+  return `${d.month} ${d.year}`;
 };
 
 /**
- * The poems — six leaves laid out on the desk, and one of them, whichever
- * the reader picks up, opened out underneath.
+ * The poems — one card each, and each one opens the poem on a page of its
+ * own.
  *
- * Each leaf carries a poem's title, its first line and the date it was
- * written, and is a sheet in its own right: the same paper, weathered from
- * the same seed as the poem's full page, so the leaf and the sheet it opens
- * into are recognisably the same piece of paper. Choosing one draws a pencil
- * ring round its title, the light comes off the others, and the whole poem
- * rises below it, its lines arriving as they are read down to. The address
- * carries the choice, so a poem picked up here can be passed on as
- * /poems#<slug>.
+ * Until 8 December 2026 this page laid the poems out as six paper leaves on
+ * a desk, and picking one up opened it underneath, further down the same
+ * page. It was a nice object and the wrong one: a reader who chose a poem
+ * had no sign that anything had happened until they scrolled, the poem they
+ * had chosen could not be linked to as a page, and the poem's own
+ * photograph never appeared at all. The cards here are the ones the
+ * homepage uses, and each is a plain link to the poem's address.
+ *
+ * Newest first, which is the reverse of how POEMS is stored — read in order
+ * from the start they read as a life, but a list is read from the top.
  */
 export default function Poems() {
   const page = PAGES.poems;
-
-  const [chosen, setChosen] = useState(null);
-  const readingRef = useRef(null);
-  const leavesRef = useRef(null);
-  /* only a choice made here moves the page — arriving on an address does not */
-  const glideNext = useRef(false);
 
   useEffect(() => {
     document.title = `${page.eyebrow} — Austin Davis`;
   }, [page.eyebrow]);
 
-  /* the address can name a poem — on arrival, or if the hash changes under
-     us — and it is opened and brought up the page */
-  useEffect(() => {
-    const open = () => {
-      const slug = fromHash();
-      if (!slug) return;
-      glideNext.current = true;
-      setChosen(slug);
-    };
-    open();
-    window.addEventListener('hashchange', open);
-    return () => window.removeEventListener('hashchange', open);
-  }, []);
-
-  /* once the sheet is on the page, glide down to it */
-  useEffect(() => {
-    if (!chosen || !glideNext.current) return;
-    glideNext.current = false;
-    if (readingRef.current) glideTo(restingTop(readingRef.current));
-  }, [chosen]);
-
-  const choose = useCallback((slug) => {
-    glideNext.current = true;
-    setChosen(slug);
-    /* the router's own state is kept — only the hash changes */
-    window.history.replaceState(window.history.state, '', `#${slug}`);
-  }, []);
-
-  const backToLeaves = useCallback(() => {
-    if (leavesRef.current) glideTo(restingTop(leavesRef.current));
-  }, []);
-
-  const poem = chosen ? BY_SLUG[chosen] : null;
-  const index = poem ? POEMS.indexOf(poem) : -1;
-  const previous = index > 0 ? POEMS[index - 1] : null;
-  const next = index >= 0 ? POEMS[index + 1] : null;
+  const poems = [...POEMS].reverse();
 
   return (
     <article className="page on-paper grain poems">
@@ -100,137 +50,81 @@ export default function Poems() {
         eyebrow={page.eyebrow}
         title={page.title}
         intro={page.intro}
+        full
       />
 
-      {/* ---------- the leaves ---------- */}
-      <div
-        id="leaves"
-        ref={leavesRef}
-        className={`shell poems__leaves${poem ? ' has-choice' : ''}`}
-      >
-        <ul className="poems__row" aria-label="Choose a poem">
-          {POEMS.map((entry, i) => {
-            const when = entry.date ? formatDate(entry.date) : null;
-            const isChosen = entry.slug === chosen;
+      {/* the shell, not the reading measure: the measure is for a poem, and
+          three columns squeezed into it come out as three ribbons */}
+      <div className="shell">
+        <ul className="poem-grid" aria-label="The poems">
+          {poems.map((poem, i) => {
+            const when = dateline(poem.date);
 
             return (
               <Reveal
                 as="li"
-                key={entry.slug}
-                className="poems__slot"
-                delay={300 + i * 70}
-                style={{
-                  '--lean': `${LEAN[i % LEAN.length]}deg`,
-                  '--drop': `${DROP[i % DROP.length]}rem`,
-                }}
+                key={poem.slug}
+                className="poem-grid__slot"
+                delay={Math.min(i, 5) * 70}
               >
-                <button
-                  type="button"
-                  className={`leaf${isChosen ? ' is-chosen' : ''}`}
-                  aria-pressed={isChosen}
-                  onClick={() => choose(entry.slug)}
-                >
-                  <Sheet seed={entry.slug} className="leaf__paper" detail="light">
-                    <span className="leaf__head">
-                      <span className="leaf__title">{entry.title}</span>
-                      {/* the pencil ring, drawn round the title once it is chosen */}
-                      <svg
-                        className="leaf__ring"
-                        viewBox="0 0 100 100"
-                        preserveAspectRatio="none"
-                        aria-hidden="true"
-                      >
+                <Link to={`/poems/${poem.slug}`} className="poem-card card">
+                  {poem.scene ? (
+                    <div className="poem-card__media frame">
+                      <img
+                        src={`${poem.scene.base}-880.webp`}
+                        srcSet={srcSet(poem.scene.base)}
+                        sizes="(min-width: 900px) 30vw, 92vw"
+                        width="880"
+                        height="880"
+                        alt={poem.scene.alt}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                  ) : null}
+
+                  <div className="poem-card__body">
+                    <p className="entry-tag">
+                      <span>Poem</span>
+                      {when ? (
+                        <>
+                          <span className="entry-tag__dot" aria-hidden="true">
+                            ·
+                          </span>
+                          <span>{when}</span>
+                        </>
+                      ) : null}
+                    </p>
+
+                    <h2 className="poem-card__title">{poem.title}</h2>
+
+                    {/* the opening, which is how a poem introduces itself */}
+                    <p className="poem-card__opening" aria-hidden="true">
+                      {poem.stanzas[0].slice(0, 2).map((line) => (
+                        <span key={line}>{line}</span>
+                      ))}
+                    </p>
+
+                    <span className="read-trigger">
+                      Read the poem
+                      <svg width="22" height="8" viewBox="0 0 22 8" fill="none" aria-hidden="true">
                         <path
-                          pathLength="1"
-                          d="M8 54C5 26 28 7 52 7c25 0 45 15 44 43-1 27-22 44-48 44C24 94 8 79 7 58c-.4-4 1-7 5-8"
-                          vectorEffect="non-scaling-stroke"
+                          d="M0 4h20M16.5 1 20 4l-3.5 3"
+                          stroke="currentColor"
+                          strokeWidth="1"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
                         />
                       </svg>
                     </span>
-
-                    <span className="leaf__first">{entry.stanzas[0][0]}</span>
-
-                    {/* A poem with no date simply carries no date. It used
-                        to say "undated", which told the reader nothing and
-                        marked two poems as somehow incomplete. */}
-                    {when ? (
-                      <span className="hand leaf__date">
-                        {when.month} {when.year}
-                      </span>
-                    ) : null}
-                  </Sheet>
-                </button>
+                  </div>
+                </Link>
               </Reveal>
             );
           })}
         </ul>
 
-        <p
-          className={`hand poems__hint${poem ? ' is-away' : ''}`}
-          aria-hidden={poem ? 'true' : undefined}
-        >
-          {page.hint}
-        </p>
-      </div>
-
-      {/* ---------- the one picked up ---------- */}
-      {poem ? (
-        <div
-          id="reading"
-          key={poem.slug}
-          ref={readingRef}
-          className="shell poems__desk poems__reading"
-        >
-          <Reveal className="poems__leaf poems__leaf--single">
-            <PoemSheet poem={poem} linked written />
-          </Reveal>
-
-          <nav className="page__inner poem-page__nav" aria-label="Other poems">
-            {previous ? (
-              <button
-                type="button"
-                className="story-page__back"
-                onClick={() => choose(previous.slug)}
-              >
-                <svg className="arrow" width="24" height="8" viewBox="0 0 24 8" fill="none" aria-hidden="true">
-                  <path d="M24 4H3M6.5 1 3 4l3.5 3" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                {previous.title}
-              </button>
-            ) : (
-              <span />
-            )}
-
-            <button
-              type="button"
-              className="story-page__back poem-page__all"
-              onClick={backToLeaves}
-            >
-              {page.back}
-            </button>
-
-            {next ? (
-              <button
-                type="button"
-                className="story-page__back poem-page__next"
-                onClick={() => choose(next.slug)}
-              >
-                {next.title}
-                <svg className="arrow" width="24" height="8" viewBox="0 0 24 8" fill="none" aria-hidden="true">
-                  <path d="M0 4h21M17.5 1 21 4l-3.5 3" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-            ) : (
-              <span />
-            )}
-          </nav>
-        </div>
-      ) : null}
-
-      <ReturnNote of={readingRef} resetKey={chosen} />
-
-      <div className="shell page__inner">
-        <Reveal as="p" className="page__empty poems__closing">
+        <Reveal as="p" className="page__empty poems__closing" delay={120}>
           {page.closing}
         </Reveal>
       </div>

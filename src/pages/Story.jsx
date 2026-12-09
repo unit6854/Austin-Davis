@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Reveal from '../components/Reveal.jsx';
 import Dateline from '../components/Dateline.jsx';
@@ -11,6 +11,27 @@ import './Page.css';
 
 const BY_SLUG = Object.fromEntries(STORIES.map((story) => [story.slug, story]));
 
+/**
+ * The site's one ornament: two rules and an open circle. It ends a piece,
+ * and it divides one part of a piece from the next. A section break is not
+ * the place to introduce a second mark.
+ */
+function Ornament({ className = '' }) {
+  return (
+    <svg
+      className={className}
+      width="46"
+      height="10"
+      viewBox="0 0 46 10"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path d="M0 5h17M29 5h17" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
+      <circle cx="23" cy="5" r="2.2" stroke="currentColor" strokeWidth="1" />
+    </svg>
+  );
+}
+
 export default function Story() {
   const { slug } = useParams();
   const story = BY_SLUG[slug];
@@ -21,6 +42,8 @@ export default function Story() {
   }, [story]);
 
   if (!story) return <NotFound />;
+
+  const breaks = story.breaks ?? [];
 
   return (
     <article className="page on-paper grain">
@@ -58,62 +81,42 @@ export default function Story() {
                  so nothing about them changes. */
               const turn = stanza.length === 1 && stanza[0].trim().endsWith('?');
 
+              /* A piece can also name where it turns outright, as the
+                 stanzas a break comes before — see the BREAKS note in each
+                 file under content/writing. The letter to Pop and the piece
+                 about the friends turn plainly but never on a lone question,
+                 so without this they would run from the first line to the
+                 last in one unbroken column. */
+              const marked = !turn && index > 0 && breaks.includes(index);
+
               return (
-                <Reveal
-                  as="p"
-                  key={stanza[0]}
-                  className={turn ? 'story-page__turn' : 'story-page__stanza'}
-                  delay={index === 0 ? 340 : 0}
-                >
-                  {/* the same mark the piece ends on, smaller: two rules and
-                      an open circle. The site has one ornament; a section
-                      break is not the place to introduce a second. */}
-                  {turn && index > 0 ? (
-                    <svg
-                      className="story-page__break"
-                      width="46"
-                      height="10"
-                      viewBox="0 0 46 10"
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M0 5h17M29 5h17"
-                        stroke="currentColor"
-                        strokeWidth="1"
-                        strokeLinecap="round"
-                      />
-                      <circle cx="23" cy="5" r="2.2" stroke="currentColor" strokeWidth="1" />
-                    </svg>
+                <Fragment key={stanza[0]}>
+                  {marked ? (
+                    <Reveal className="story-page__rule">
+                      <Ornament />
+                    </Reveal>
                   ) : null}
 
-                  {stanza.map((line, i) => (
-                    <span className="line" key={line + i}>
-                      {line}
-                    </span>
-                  ))}
-                </Reveal>
+                  <Reveal
+                    as="p"
+                    className={turn ? 'story-page__turn' : 'story-page__stanza'}
+                    delay={index === 0 ? 340 : 0}
+                  >
+                    {turn && index > 0 ? <Ornament className="story-page__break" /> : null}
+
+                    {stanza.map((line, i) => (
+                      <span className="line" key={line + i}>
+                        {line}
+                      </span>
+                    ))}
+                  </Reveal>
+                </Fragment>
               );
             })}
           </div>
 
           <Reveal className="story-page__end">
-            <svg
-              className="story-page__ornament"
-              width="46"
-              height="10"
-              viewBox="0 0 46 10"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M0 5h17M29 5h17"
-                stroke="currentColor"
-                strokeWidth="1"
-                strokeLinecap="round"
-              />
-              <circle cx="23" cy="5" r="2.2" stroke="currentColor" strokeWidth="1" />
-            </svg>
+            <Ornament className="story-page__ornament" />
             <p className="signature story-page__sign">Austin Davis</p>
           </Reveal>
         </Sheet>

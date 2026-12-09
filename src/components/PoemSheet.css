@@ -30,21 +30,9 @@
   text-wrap: balance;
 }
 
-.poem-sheet__link {
-  color: inherit;
-  text-decoration: none;
-  /* a rule that draws in from the left on hover, in the paper's own brown */
-  background-image: linear-gradient(currentColor, currentColor);
-  background-size: 0% 1px;
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-  transition: background-size 620ms var(--ease);
-}
-.poem-sheet__link:hover,
-.poem-sheet__link:focus-visible {
-  background-size: 100% 1px;
-  outline: none;
-}
+/* The title was a link to the poem's own page while the poems page laid the
+   poems out as leaves. It is the page's own title now, so the rule that drew
+   in under it on hover came off on 8 December 2026. */
 
 /* ---------- the poem ----------
    Cormorant, a shade larger and looser than the memoirs: a poem is read a
@@ -106,8 +94,4 @@
     padding-left: 1em;
     text-indent: -1em;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .poem-sheet__link { transition: none; }
 }

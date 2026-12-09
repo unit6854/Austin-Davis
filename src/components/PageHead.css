@@ -23,6 +23,31 @@
   padding-bottom: calc(clamp(2.75rem, 6vw, 4.5rem) + 88px);
 }
 
+/* ---------- the whole picture ----------
+   The band's own height came from its padding, which at a reading width
+   made it about two and a half times as wide as it is tall. The pictures
+   are sixteen by nine, so `cover` filled the width and threw away a third
+   of the height: a photograph of a piano by a window arrived as a photograph
+   of some keys and a pane.
+
+   Where there is room, the band takes the picture's own shape instead and
+   the whole frame is shown, edge to edge. Below that there is not enough
+   height for a title inside a 16:9 box, so the band keeps its padding and
+   the picture is cropped — full width still, with the height cut, which is
+   the way round that loses least.
+
+   The cap is on the viewport, not the page: a short laptop should not have
+   to scroll past the head to reach the writing. */
+@media (min-width: 900px) {
+  .page-head--full { min-height: min(56.25vw, 78vh); }
+}
+
+/* The slow pull every scene has takes the picture up seven and a half
+   percent over thirty-eight seconds. On a band that is showing the whole
+   frame, that is seven and a half percent of the frame walking back out of
+   it — the thing this band exists to stop. It holds still instead. */
+.page-head--full .page-bg__frame { animation: none; }
+
 /* with no photograph the band is simply the top of the paper, so it gives up
    its own ground and its type goes to ink.
 

@@ -282,6 +282,22 @@
   color: var(--ink-body);
 }
 
+/* ---------- a section break ----------
+   The same mark, standing on its own between two parts, where a piece turns
+   without a question to turn on. See the BREAKS note in the piece's own file
+   under content/writing for where each one falls and why. */
+.story-page__rule {
+  display: flex;
+  justify-content: center;
+  margin-block: clamp(2.4rem, 5vw, 3.75rem);
+  color: var(--gold);
+  opacity: 0.75;
+}
+
+@media (max-width: 640px) {
+  .story-page__rule { justify-content: flex-start; }
+}
+
 /* the same two rules and open circle the piece ends on, a size down and in
    the gold the rest of the furniture is marked in */
 .story-page__break {
