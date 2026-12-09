@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Reveal from './Reveal.jsx';
 import { glideTo } from '../lib/momentum.js';
-import { FEATURED_STORY, POEMS, STORIES, WORKS, formatDate } from '../content/site.js';
+import { useRotation } from '../lib/rotate.js';
+import { POEMS, STORIES, WORKS, formatDate } from '../content/site.js';
 import './Works.css';
 
 /* The shelf of books the story cards used to share. Every story carries a
@@ -53,11 +54,15 @@ const srcSet = (base, widths = WIDTHS) =>
 export default function Works() {
   const [filter, setFilter] = useState('all');
 
-  /* the featured story's own photograph */
-  const lead = shotFor(FEATURED_STORY);
+  /* the featured card turns slowly through the stories; it opens on the
+     newest, which is the one the prerendered HTML carries */
+  const leadRef = useRef(null);
+  const featured = useRotation(STORIES.length, leadRef);
 
   const items = useMemo(() => {
-    const stories = STORIES.filter((s) => s.slug !== FEATURED_STORY.slug).map((s) => ({
+    /* the archive below lists every story, the featured one included — the
+       card above is a recommendation, not a piece held back from the list */
+    const stories = STORIES.map((s) => ({
       kind: 'story',
       key: `story-${s.slug}`,
       to: `/stories/${s.slug}`,
@@ -141,45 +146,69 @@ export default function Works() {
           </Reveal>
         </div>
 
-        {/* ---------- the one it recommends ---------- */}
+        {/* ---------- the one it recommends ----------
+            Every story in turn, held a while and then faded to the next —
+            see lib/rotate.js for when it holds still. All of them are in
+            the same grid cell, so the card is as tall as the tallest and
+            nothing below it moves when one gives way to another. Only the
+            piece on show is reachable, by pointer, by tab or by a screen
+            reader; the rest are out of the way until their turn. */}
         {filter !== 'poem' ? (
           <Reveal className="lead card" delay={120}>
-            <Link to={`/stories/${FEATURED_STORY.slug}`} className="lead__link">
-              <div className="lead__media frame">
-                <img
-                  src={`${lead.base}-880.webp`}
-                  srcSet={srcSet(lead.base, lead.widths)}
-                  sizes="(min-width: 860px) 52vw, 92vw"
-                  width={lead.width}
-                  height={lead.height}
-                  alt={lead.alt}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
+            <div className="lead__stack" ref={leadRef}>
+              {STORIES.map((story, i) => {
+                const shot = shotFor(story);
+                const showing = i === featured;
 
-              <div className="lead__body">
-                <p className="entry-tag">
-                  Featured story
-                  <span className="entry-tag__dot" aria-hidden="true">·</span>
-                  {dateline(FEATURED_STORY.date)}
-                </p>
-                <h3 className="lead__title">{FEATURED_STORY.title}</h3>
-                <p className="entry-excerpt">{FEATURED_STORY.description}</p>
-                <span className="read-trigger">
-                  {FEATURED_STORY.cta}
-                  <svg width="22" height="8" viewBox="0 0 22 8" fill="none" aria-hidden="true">
-                    <path
-                      d="M0 4h20M16.5 1 20 4l-3.5 3"
-                      stroke="currentColor"
-                      strokeWidth="1"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </span>
-              </div>
-            </Link>
+                return (
+                  <Link
+                    key={story.slug}
+                    to={`/stories/${story.slug}`}
+                    className={`lead__link${showing ? ' is-showing' : ''}`}
+                    aria-hidden={showing ? undefined : true}
+                    tabIndex={showing ? undefined : -1}
+                  >
+                    <div className="lead__media frame">
+                      <img
+                        src={`${shot.base}-880.webp`}
+                        srcSet={srcSet(shot.base, shot.widths)}
+                        sizes="(min-width: 860px) 52vw, 92vw"
+                        width={shot.width}
+                        height={shot.height}
+                        alt={shot.alt}
+                        /* all lazy: the card is well down the page, and the
+                           browser fetches the whole stack as it nears the
+                           viewport, long before the first turn */
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+
+                    <div className="lead__body">
+                      <p className="entry-tag">
+                        Featured story
+                        <span className="entry-tag__dot" aria-hidden="true">·</span>
+                        {dateline(story.date)}
+                      </p>
+                      <h3 className="lead__title">{story.title}</h3>
+                      <p className="entry-excerpt">{story.description}</p>
+                      <span className="read-trigger">
+                        {story.cta}
+                        <svg width="22" height="8" viewBox="0 0 22 8" fill="none" aria-hidden="true">
+                          <path
+                            d="M0 4h20M16.5 1 20 4l-3.5 3"
+                            stroke="currentColor"
+                            strokeWidth="1"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
           </Reveal>
         ) : null}
 

@@ -90,11 +90,59 @@ a:focus-visible .read-trigger svg { transform: translateX(5px); }
     0 22px 46px -20px rgba(33, 23, 17, 0.26);
 }
 
+/* Every story stacked in one cell, so the card is as tall as the tallest of
+   them and nothing moves when one fades into the next. */
+.lead__stack {
+  display: grid;
+}
+
 .lead__link {
+  grid-area: 1 / 1;
   display: grid;
   grid-template-columns: 1.1fr 1fr;
   gap: clamp(1.25rem, 3vw, 2.5rem);
   align-items: center;
+
+  /* the ones waiting their turn: invisible, untouchable, and out of the
+     tab order (visibility is what takes them out of it, and it is held
+     back until the fade has finished so they do not blink away) */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 1100ms var(--ease),
+    visibility 0s linear 1100ms;
+}
+
+.lead__link.is-showing {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 1100ms var(--ease);
+}
+
+/* The photographs may cross — one dissolving into another is the whole
+   effect. Two titles crossing is just two titles on top of each other, and
+   on a phone, where the type fills the card, it reads as a fault. So the
+   words leave early and arrive late: the outgoing story's text is gone
+   before the incoming story's begins, and only the pictures overlap. */
+.lead__body {
+  opacity: 0;
+  transition: opacity 420ms var(--ease);
+}
+
+.lead__link.is-showing .lead__body {
+  opacity: 1;
+  transition: opacity 620ms var(--ease) 520ms;
+}
+
+/* asked for stillness: the first story, and no turning — see lib/rotate.js */
+@media (prefers-reduced-motion: reduce) {
+  .lead__link,
+  .lead__body,
+  .lead__link.is-showing .lead__body {
+    transition: none;
+  }
 }
 
 .lead__media {
