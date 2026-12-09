@@ -35,7 +35,7 @@ export default function Poem() {
   return (
     <article className="page on-paper grain poems">
       {/* Each poem stands on a photograph of its own where it has one;
-          the manuscript the poems page shares is the fallback. */}
+          the manuscript the poems page shares stays as the fallback. */}
       <PageHead scene={poem.scene ?? 'poems'} eyebrow="A poem" title={poem.title} />
 
       {poem.date ? (

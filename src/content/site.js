@@ -127,12 +127,11 @@ import { STANZAS as THE_PEOPLE_I_THOUGHT_WOULD_BE_HERE } from './writing/the-peo
 /**
  * A piece of writing's own photograph.
  *
- * Every story and every poem but one stands on a picture of its own at the
+ * Every story and every poem stands on a picture of its own at the
  * head of its page, cut to three widths under /images/writing/<slug>. They
  * were supplied by Austin in December 2026 and converted at quality 90,
  * which is what he asked for; the widest is the source's own 1344, so
- * nothing is enlarged. "The Battlefield of Us" has no picture yet and falls
- * back to the manuscript the poems pages share.
+ * nothing is enlarged.
  */
 const WRITING_WIDTHS = [880, 1280, 1344];
 
@@ -257,6 +256,10 @@ export const POEMS = [
   {
     title: 'The Battlefield of Us',
     slug: 'the-battlefield-of-us',
+    scene: picture(
+      'the-battlefield-of-us',
+      'A weathered bench at the edge of a field at dusk, a worn leather journal and a set of keys left on the seat, hills and a grey sky beyond.',
+    ),
     date: null,
     stanzas: THE_BATTLEFIELD_OF_US,
   },
