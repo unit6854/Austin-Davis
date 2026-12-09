@@ -28,8 +28,14 @@
 }
 
 /* ---------- shared card furniture ---------- */
+/* "Featured story · September 2026". The parts are flex items, so without
+   the rules below a narrow card shrinks them and breaks each one across two
+   lines, leaving the dot stranded between them. Each part holds its line
+   instead, and the whole tag wraps if it must; when it does, the dot has
+   nothing left to separate, so it goes. */
 .entry-tag {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.55em;
   margin: 0 0 0.6rem;
@@ -40,7 +46,18 @@
   text-transform: uppercase;
   color: var(--amber);
 }
+.entry-tag > * {
+  flex: none;
+  white-space: nowrap;
+}
+
 .entry-tag__dot { opacity: 0.6; }
+
+/* the featured card's label is the long one; on a narrow phone it takes the
+   line to itself and the date follows underneath */
+@media (max-width: 400px) {
+  .lead .entry-tag__dot { display: none; }
+}
 
 .entry-excerpt {
   margin: 0 0 1.25rem;

@@ -185,10 +185,12 @@ export default function Works() {
                     </div>
 
                     <div className="lead__body">
+                      {/* each part in an element of its own, so it is a flex
+                          item the stylesheet can reach — see Works.css */}
                       <p className="entry-tag">
-                        Featured story
+                        <span>Featured story</span>
                         <span className="entry-tag__dot" aria-hidden="true">·</span>
-                        {dateline(story.date)}
+                        <span>{dateline(story.date)}</span>
                       </p>
                       <h3 className="lead__title">{story.title}</h3>
                       <p className="entry-excerpt">{story.description}</p>
@@ -251,13 +253,13 @@ export default function Works() {
                         the dateline both have to go when there is nothing
                         to separate, or the card reads "Poem ·" and stops. */}
                     <p className="entry-tag">
-                      {item.kind === 'story' ? 'Story' : 'Poem'}
+                      <span>{item.kind === 'story' ? 'Story' : 'Poem'}</span>
                       {dateline(item.date) ? (
                         <>
                           <span className="entry-tag__dot" aria-hidden="true">
                             ·
                           </span>
-                          {dateline(item.date)}
+                          <span>{dateline(item.date)}</span>
                         </>
                       ) : null}
                     </p>
