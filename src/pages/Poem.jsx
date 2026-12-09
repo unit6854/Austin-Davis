@@ -34,7 +34,9 @@ export default function Poem() {
 
   return (
     <article className="page on-paper grain poems">
-      <PageHead scene="poems" eyebrow="A poem" title={poem.title} />
+      {/* Each poem stands on a photograph of its own where it has one;
+          the manuscript the poems page shares is the fallback. */}
+      <PageHead scene={poem.scene ?? 'poems'} eyebrow="A poem" title={poem.title} />
 
       {poem.date ? (
         <div className="shell page__inner">

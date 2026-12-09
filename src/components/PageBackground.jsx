@@ -43,8 +43,22 @@ const SCENES = {
   },
 };
 
-const srcsetFor = (base) =>
-  WIDTHS.map((w) => `${base}-${w}.webp ${w}w`).join(', ');
+const srcsetFor = (base, widths = WIDTHS) =>
+  widths.map((w) => `${base}-${w}.webp ${w}w`).join(', ');
+
+/**
+ * A scene is either one of the four above, named, or a piece of writing's
+ * own picture passed in whole: `{ base, alt, widths?, width?, height? }`.
+ *
+ * Every story and every poem but one has a photograph of its own now, so
+ * the named scenes are the fallbacks — the shelf of books, the manuscript —
+ * for anything that does not.
+ */
+export function resolveScene(scene) {
+  if (!scene) return null;
+  if (typeof scene === 'string') return SCENES[scene] ?? null;
+  return scene.base ? scene : null;
+}
 
 export const SCENE_NAMES = Object.keys(SCENES);
 export { SCENES, WIDTHS, srcsetFor };
@@ -64,24 +78,24 @@ export default function PageBackground({ scene, inline = false, band = false }) 
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  const found = SCENES[scene];
+  const found = resolveScene(scene);
   if (!found) return null;
 
   const layer = (
     <div
       className={`page-bg${inline ? ' page-bg--inline' : ''}${band ? ' page-bg--band' : ''}`}
-      data-scene={scene}
+      data-scene={typeof scene === 'string' ? scene : undefined}
       aria-hidden="true"
     >
       <div className="page-bg__frame">
         <img
           className="page-bg__image"
           src={`${found.base}-1280.webp`}
-          srcSet={srcsetFor(found.base)}
+          srcSet={srcsetFor(found.base, found.widths)}
           sizes="100vw"
           alt=""
-          width="1684"
-          height="933"
+          width={found.width ?? 1684}
+          height={found.height ?? 933}
           decoding="async"
           /* A banded head is the first thing on an interior page — it is
              the hero, and it is asked for at once. `inline` used to mean

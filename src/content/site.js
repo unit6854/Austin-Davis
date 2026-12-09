@@ -116,6 +116,7 @@ export const WELCOME = {
 };
 
 import { STANZAS as THE_THINGS_I_DIDNT_UNDERSTAND } from './writing/the-things-i-didnt-understand.js';
+import { STANZAS as THE_YEARS_BENEATH_THE_DUST } from './writing/the-years-beneath-the-dust.js';
 import { STANZAS as THE_PEOPLE_I_THOUGHT_WOULD_BE_HERE } from './writing/the-people-i-thought-would-be-here.js';
 
 /**
@@ -123,10 +124,49 @@ import { STANZAS as THE_PEOPLE_I_THOUGHT_WOULD_BE_HERE } from './writing/the-peo
  * one file per piece, transcribed verbatim, so the words stay separate from
  * the layout.
  */
+/**
+ * A piece of writing's own photograph.
+ *
+ * Every story and every poem but one stands on a picture of its own at the
+ * head of its page, cut to three widths under /images/writing/<slug>. They
+ * were supplied by Austin in December 2026 and converted at quality 90,
+ * which is what he asked for; the widest is the source's own 1344, so
+ * nothing is enlarged. "The Battlefield of Us" has no picture yet and falls
+ * back to the manuscript the poems pages share.
+ */
+const WRITING_WIDTHS = [880, 1280, 1344];
+
+const picture = (slug, alt) => ({
+  base: `/images/writing/${slug}`,
+  widths: WRITING_WIDTHS,
+  width: 1344,
+  height: 756,
+  alt,
+});
+
 export const STORIES = [
+  {
+    title: 'The Years Beneath the Dust',
+    slug: 'the-years-beneath-the-dust',
+    scene: picture(
+      'the-years-beneath-the-dust',
+      'A tan leather couch in a quiet room, late sun coming through a sliding glass door and catching the dust in the air.',
+    ),
+    date: '2026-12-09',
+    description:
+      'The room I spent years in, the friend I never got to say goodbye to, and what it cost to stay.',
+    excerpt: [
+      'There was a room where I spent years watching my life happen.',
+      'The room was rarely empty, yet somehow, I was always alone.',
+      'I used to think I was living.',
+    ],
+    stanzas: THE_YEARS_BENEATH_THE_DUST,
+    cta: 'Read the story',
+  },
   {
     title: 'The People I Thought Would Be Here',
     slug: 'the-people-i-thought-would-be-here',
+    scene: picture('the-people-i-thought-would-be-here', 'A worn skateboard lying upturned at the kerb at sunset, a weed growing out of a crack in the pavement in front of it.'),
     date: '2026-09-09',
     description:
       'The friends I lost, the ones who are still here, and how little time we actually had.',
@@ -137,12 +177,11 @@ export const STORIES = [
     ],
     stanzas: THE_PEOPLE_I_THOUGHT_WOULD_BE_HERE,
     cta: 'Read the story',
-    /* the engraving that stands beside it on the homepage */
-    art: { src: '/images/skateboard.webp', width: 940, height: 1000 },
   },
   {
     title: 'The Things I Didn’t Understand',
     slug: 'the-things-i-didnt-understand',
+    scene: picture('the-things-i-didnt-understand', 'A ripe tomato on the vine, still speckled with soil, in warm low light.'),
     date: '2026-08-30',
     description:
       'A letter to my grandfather, and the lessons I was too young to recognize.',
@@ -153,7 +192,6 @@ export const STORIES = [
     ],
     stanzas: THE_THINGS_I_DIDNT_UNDERSTAND,
     cta: 'Read the story',
-    art: { src: '/images/tomato.webp', width: 940, height: 1234 },
   },
 ];
 
@@ -191,24 +229,28 @@ export const POEMS = [
   {
     title: 'Music Intertwined with Love',
     slug: 'music-intertwined-with-love',
+    scene: picture('music-intertwined-with-love', 'An upright piano beside a window in a dim room, dust turning in the light over the keys.'),
     date: '2008-11-29',
     stanzas: MUSIC_INTERTWINED_WITH_LOVE,
   },
   {
     title: 'Thoughts of the Night',
     slug: 'thoughts-of-the-night',
+    scene: picture('thoughts-of-the-night', 'A streetlight over an empty kerb at night, the light falling in a cone across cracked pavement and wet grass.'),
     date: '2010-01-21',
     stanzas: THOUGHTS_OF_THE_NIGHT,
   },
   {
     title: 'A Recollection of My Heart',
     slug: 'a-recollection-of-my-heart',
+    scene: picture('a-recollection-of-my-heart', 'A footpath through a wood with sunlight coming down between the trunks, moss and small white flowers along the bank.'),
     date: '2011-03-10',
     stanzas: A_RECOLLECTION_OF_MY_HEART,
   },
   {
     title: 'The Edge of a Cliff or the Bottom of The Sea',
     slug: 'the-edge-of-a-cliff-or-the-bottom-of-the-sea',
+    scene: picture('the-edge-of-a-cliff-or-the-bottom-of-the-sea', 'A clifftop path above the sea at sunset, waves breaking white on the rocks below and headlands running into the distance.'),
     date: '2011-07-20',
     stanzas: THE_EDGE_OF_A_CLIFF,
   },
@@ -221,24 +263,28 @@ export const POEMS = [
   {
     title: 'Streetlight Soliloquy',
     slug: 'streetlight-soliloquy',
+    scene: picture('streetlight-soliloquy', 'A lit street lamp on a quiet residential street at night, a full moon above the houses.'),
     date: null,
     stanzas: STREETLIGHT_SOLILOQUY,
   },
   {
     title: 'Specks of Dust',
     slug: 'specks-of-dust',
+    scene: picture('specks-of-dust', 'An open door into a bare room, a shaft of sunlight across the floorboards full of drifting dust.'),
     date: null,
     stanzas: SPECKS_OF_DUST,
   },
   {
     title: 'From the Depths',
     slug: 'from-the-depths',
+    scene: picture('from-the-depths', 'Two wooden chairs on a covered porch at sunrise, a blanket over one of them and mist lying over the hills beyond.'),
     date: null,
     stanzas: FROM_THE_DEPTHS,
   },
   {
     title: 'Lost in Wonderland',
     slug: 'lost-in-wonderland',
+    scene: picture('lost-in-wonderland', 'A broad oak alone in a meadow in autumn, light breaking through its branches and leaves down across the grass.'),
     date: null,
     stanzas: LOST_IN_WONDERLAND,
   },

@@ -38,6 +38,24 @@ export function authorFor(site) {
   };
 }
 
+/**
+ * The preload for a piece of writing's own photograph.
+ *
+ * The scenes a section shares are cut at the three widths every scene uses,
+ * so naming the base path is enough. A piece's own picture carries widths of
+ * its own — the widest is the source's size, because nothing is enlarged —
+ * so it has to spell out the srcset, which must match what the element will
+ * ask for or the browser fetches one file and the page then wants another.
+ */
+function preloadOf(scene) {
+  if (!scene?.base) return undefined;
+  const widths = scene.widths ?? WIDTHS;
+  return {
+    href: `${scene.base}-1280.webp`,
+    srcset: widths.map((w) => `${scene.base}-${w}.webp ${w}w`).join(', '),
+  };
+}
+
 /** Every address the site answers on, with the head it should be served with. */
 export const ROUTES = [
   {
@@ -79,21 +97,25 @@ export const ROUTES = [
         (onTheWood ? { href: ABOUT_SCENE.src, srcset: ABOUT_SCENE.srcset } : undefined),
     };
   }),
+  /* A piece of writing with a photograph of its own is previewed and
+     preloaded with that photograph, not with the one its section shares —
+     so a link to a poem shows the poem's picture, and the first screen
+     fetches the file the page will actually ask for. */
   ...POEMS.map((poem) => ({
     path: `/poems/${poem.slug}`,
     title: `${poem.title} — Austin Davis`,
     /* the opening line stands in for a description, with the comma or full
        stop that ends it taken off so the credit reads on from it */
     description: `“${poem.stanzas[0][0].replace(/[,.;:—–-]+$/, '')}” — a poem by Austin Davis.`,
-    image: `${SCENES.poems.base}-1280.webp`,
-    preload: SCENES.poems.base,
+    image: `${(poem.scene ?? SCENES.poems).base}-1280.webp`,
+    preload: preloadOf(poem.scene) ?? SCENES.poems.base,
   })),
   ...STORIES.map((story) => ({
     path: `/stories/${story.slug}`,
     title: `${story.title} — Austin Davis`,
     description: story.description,
-    image: '/images/pages/stories-1280.webp',
-    preload: SCENES.stories.base,
+    image: `${(story.scene ?? SCENES.stories).base}-1280.webp`,
+    preload: preloadOf(story.scene) ?? SCENES.stories.base,
   })),
   /* The page for an address that does not exist. Netlify serves 404.html
      for any path that is not a file, with a real 404 — see netlify.toml —

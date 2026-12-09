@@ -28,7 +28,7 @@ export default function Story() {
           paper under it. `eyebrow` used to be "First story" / "Second
           story" and came off on 2026-12-04. */}
       <PageHead
-        scene="stories"
+        scene={story.scene ?? 'stories'}
         eyebrow="Story"
         title={story.title}
         intro={story.description}
@@ -48,20 +48,53 @@ export default function Story() {
             className="writing sheet-prose story-page__body"
             data-piece={story.title}
           >
-            {story.stanzas.map((stanza, index) => (
-              <Reveal
-                as="p"
-                key={stanza[0]}
-                className="story-page__stanza"
-                delay={index === 0 ? 340 : 0}
-              >
-                {stanza.map((line, i) => (
-                  <span className="line" key={line + i}>
-                    {line}
-                  </span>
-                ))}
-              </Reveal>
-            ))}
+            {story.stanzas.map((stanza, index) => {
+              /* A stanza that is one line and a question is a turn in the
+                 writing, not a paragraph of it: in "The Years Beneath the
+                 Dust" six of them stand alone between the parts, which is
+                 how the piece is written. They are set apart rather than
+                 run in, and each carries the rule that divides the part
+                 above it from the part below. The other stories have none,
+                 so nothing about them changes. */
+              const turn = stanza.length === 1 && stanza[0].trim().endsWith('?');
+
+              return (
+                <Reveal
+                  as="p"
+                  key={stanza[0]}
+                  className={turn ? 'story-page__turn' : 'story-page__stanza'}
+                  delay={index === 0 ? 340 : 0}
+                >
+                  {/* the same mark the piece ends on, smaller: two rules and
+                      an open circle. The site has one ornament; a section
+                      break is not the place to introduce a second. */}
+                  {turn && index > 0 ? (
+                    <svg
+                      className="story-page__break"
+                      width="46"
+                      height="10"
+                      viewBox="0 0 46 10"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M0 5h17M29 5h17"
+                        stroke="currentColor"
+                        strokeWidth="1"
+                        strokeLinecap="round"
+                      />
+                      <circle cx="23" cy="5" r="2.2" stroke="currentColor" strokeWidth="1" />
+                    </svg>
+                  ) : null}
+
+                  {stanza.map((line, i) => (
+                    <span className="line" key={line + i}>
+                      {line}
+                    </span>
+                  ))}
+                </Reveal>
+              );
+            })}
           </div>
 
           <Reveal className="story-page__end">
