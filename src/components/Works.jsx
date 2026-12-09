@@ -5,13 +5,21 @@ import { glideTo } from '../lib/momentum.js';
 import { FEATURED_STORY, POEMS, STORIES, WORKS, formatDate } from '../content/site.js';
 import './Works.css';
 
-/* the photograph each kind of card stands on; both are already on the site */
+/* The shelf of books the story cards used to share. Every story carries a
+   photograph of its own now, so this is only what a story without one
+   would fall back to. */
 const STORY_SHOT = {
   base: '/images/pages/stories',
   alt: 'A stack of old books on a windowsill at sunset, a lantern lit behind them.',
+  widths: [880, 1280],
+  width: 880,
+  height: 550,
 };
 
 const WIDTHS = [880, 1280];
+
+/** the picture a story is shown on: its own, or the shelf if it has none */
+const shotFor = (story) => story.scene ?? STORY_SHOT;
 
 /** 'August 2026' — the month is as precise as a card needs to be */
 const dateline = (iso) => {
@@ -45,6 +53,9 @@ const srcSet = (base, widths = WIDTHS) =>
 export default function Works() {
   const [filter, setFilter] = useState('all');
 
+  /* the featured story's own photograph */
+  const lead = shotFor(FEATURED_STORY);
+
   const items = useMemo(() => {
     const stories = STORIES.filter((s) => s.slug !== FEATURED_STORY.slug).map((s) => ({
       kind: 'story',
@@ -54,6 +65,7 @@ export default function Works() {
       date: s.date,
       description: s.description,
       cta: s.cta,
+      shot: shotFor(s),
     }));
 
     /* newest first — POEMS is stored oldest first, because read in order it
@@ -135,12 +147,12 @@ export default function Works() {
             <Link to={`/stories/${FEATURED_STORY.slug}`} className="lead__link">
               <div className="lead__media frame">
                 <img
-                  src={`${STORY_SHOT.base}-880.webp`}
-                  srcSet={srcSet(STORY_SHOT.base)}
+                  src={`${lead.base}-880.webp`}
+                  srcSet={srcSet(lead.base, lead.widths)}
                   sizes="(min-width: 860px) 52vw, 92vw"
-                  width="880"
-                  height="550"
-                  alt={STORY_SHOT.alt}
+                  width={lead.width}
+                  height={lead.height}
+                  alt={lead.alt}
                   loading="lazy"
                   decoding="async"
                 />
@@ -186,12 +198,12 @@ export default function Works() {
                   {item.kind === 'story' ? (
                     <div className="work__media frame">
                       <img
-                        src={`${STORY_SHOT.base}-880.webp`}
-                        srcSet={srcSet(STORY_SHOT.base)}
+                        src={`${item.shot.base}-880.webp`}
+                        srcSet={srcSet(item.shot.base, item.shot.widths)}
                         sizes="(min-width: 900px) 30vw, 92vw"
-                        width="880"
-                        height="550"
-                        alt={STORY_SHOT.alt}
+                        width={item.shot.width}
+                        height={item.shot.height}
+                        alt={item.shot.alt}
                         loading="lazy"
                         decoding="async"
                       />

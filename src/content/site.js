@@ -195,12 +195,21 @@ export const STORIES = [
 ];
 
 /**
- * The one the homepage recommends first. The letter to Pop is the gentler
- * way in — family, memory, patience, ordinary afternoons — and the harder
- * story about the friends follows it rather than meeting someone at the door.
- * The homepage no longer turns between the two; it recommends this one.
+ * The one the homepage puts up as the featured story — the newest, which is
+ * what someone who has been here before came back for.
  */
 export const FEATURED_STORY = STORIES.find(
+  (story) => story.slug === 'the-years-beneath-the-dust',
+);
+
+/**
+ * The first door on Start Here, which is a different question: not what is
+ * newest, but what a stranger should read first. The letter to Pop is the
+ * gentler way in — family, memory, patience, ordinary afternoons — and the
+ * harder pieces follow it rather than meeting someone at the door. It is
+ * pinned deliberately, so featuring a new story does not move it.
+ */
+const FIRST_DOOR = STORIES.find(
   (story) => story.slug === 'the-things-i-didnt-understand',
 );
 
@@ -392,7 +401,7 @@ export const PAGES = {
 /* Everything except the story Start Here opens with. Local: nothing
    outside this file needs it, and it used to be exported for a homepage
    band that the rebuild removed. */
-const OTHER_STORIES = STORIES.filter((story) => story.slug !== FEATURED_STORY.slug);
+const OTHER_STORIES = STORIES.filter((story) => story.slug !== FIRST_DOOR.slug);
 
 /**
  * The Start Here page: the few doors, in the order someone arriving cold
@@ -401,9 +410,9 @@ const OTHER_STORIES = STORIES.filter((story) => story.slug !== FEATURED_STORY.sl
 export const START_HERE = {
   doors: [
     {
-      label: FEATURED_STORY.title,
-      description: FEATURED_STORY.description,
-      to: `/stories/${FEATURED_STORY.slug}`,
+      label: FIRST_DOOR.title,
+      description: FIRST_DOOR.description,
+      to: `/stories/${FIRST_DOOR.slug}`,
       note: 'Start with this one.',
     },
     ...OTHER_STORIES.map((story) => ({
