@@ -31,6 +31,11 @@ const { ROUTES, IMAGE_WIDTHS, render, schemaFor } = await import(
   pathToFileURL(join(root, 'dist-ssr', 'entry-server.js')).href
 );
 
+/* the dates, for the sitemap — read from the content itself, not restated */
+const { STORIES, POEMS } = await import(
+  pathToFileURL(join(root, 'src', 'content', 'site.js')).href
+);
+
 const shell = readFileSync(join(dist, 'index.html'), 'utf8');
 
 const escape = (value) =>
@@ -40,23 +45,53 @@ const escape = (value) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 
-function headFor({ path, title, description, image }) {
+function headFor(route) {
+  const { path, title, description, card, cardAlt, published } = route;
   const url = SITE ? SITE.replace(/\/$/, '') + path : '';
   const absolute = (asset) => (SITE ? SITE.replace(/\/$/, '') + asset : asset);
+
+  /* A story is the one thing here that is an article in the sense Open Graph
+     means: a piece published on a date by a person. Everything else — the
+     sections, the pages about him, the poems — is a page of a site. */
+  const article = path.startsWith('/stories/');
+  const preview = absolute(card);
+  const alt = cardAlt ?? title;
 
   return [
     `<title>${escape(title)}</title>`,
     `<meta name="description" content="${escape(description)}" />`,
+    `<meta name="author" content="Austin Davis" />`,
+    /* Say it rather than leave it to the default. max-image-preview:large is
+       what lets a result carry the picture at a size worth looking at, and
+       max-snippet:-1 lets it quote as much of the writing as it wants to —
+       both of which are the point of a site made of writing and pictures. */
+    `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />`,
     url ? `<link rel="canonical" href="${escape(url)}" />` : '',
-    `<meta property="og:type" content="${path.startsWith('/stories/') ? 'article' : 'website'}" />`,
+    `<meta property="og:type" content="${article ? 'article' : 'website'}" />`,
     `<meta property="og:title" content="${escape(title)}" />`,
     `<meta property="og:description" content="${escape(description)}" />`,
-    `<meta property="og:image" content="${escape(absolute(image))}" />`,
+    `<meta property="og:image" content="${escape(preview)}" />`,
+    /* The size, said outright. A scraper that does not have to fetch the
+       file to find out lays the card out on the first pass instead of
+       showing a small one and correcting itself. */
+    `<meta property="og:image:type" content="image/jpeg" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="${escape(alt)}" />`,
     url ? `<meta property="og:url" content="${escape(url)}" />` : '',
-    `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta property="og:site_name" content="Austin Davis" />`,
     `<meta property="og:locale" content="en_US" />`,
-    jsonLdFor({ path, title, description, image }),
+    article && published
+      ? `<meta property="article:published_time" content="${escape(published)}" />`
+      : '',
+    article ? `<meta property="article:author" content="Austin Davis" />` : '',
+    article ? `<meta property="article:section" content="Stories" />` : '',
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${escape(title)}" />`,
+    `<meta name="twitter:description" content="${escape(description)}" />`,
+    `<meta name="twitter:image" content="${escape(preview)}" />`,
+    `<meta name="twitter:image:alt" content="${escape(alt)}" />`,
+    jsonLdFor(route),
   ]
     .filter(Boolean)
     .join('\n    ');
@@ -119,14 +154,14 @@ function preloadFor(preload) {
 }
 
 /* The shell's own head carries the homepage's tags; each page swaps in its
-   own. Matching on the exact tags the template writes keeps this honest — if
-   index.html changes shape, this throws rather than silently doing nothing. */
-const TEMPLATE_HEAD =
-  /<title>[\s\S]*?<meta name="twitter:card" content="summary_large_image" \/>/;
+   own. index.html marks the block for us, which is steadier than matching on
+   whichever tag happens to come last — and if the marks are ever lost, this
+   throws rather than silently doing nothing. */
+const TEMPLATE_HEAD = /<!-- head:start[\s\S]*?<!-- head:end -->/;
 
 if (!TEMPLATE_HEAD.test(shell)) {
   throw new Error(
-    'prerender: could not find the head block in dist/index.html — has index.html changed?',
+    'prerender: could not find <!-- head:start --> … <!-- head:end --> in dist/index.html',
   );
 }
 
@@ -176,11 +211,27 @@ console.log(`prerender: ${written} pages written`);
 
 const base = SITE.replace(/\/$/, '');
 
+/* A piece carries the date it was published, and that is the only honest
+   lastmod on this site: a page about Austin has no date of its own, and
+   inventing today's for it every build teaches a crawler to ignore the
+   field. The homepage changes when the newest piece does, because that is
+   what it leads with. */
+const DATES = Object.fromEntries(
+  [...STORIES, ...POEMS].filter((p) => p.date).map((p) => [p.slug, p.date]),
+);
+const newest = Object.values(DATES).sort().at(-1);
+
+function lastmod(route) {
+  const slug = route.path.split('/').at(-1);
+  const date = route.path === '/' ? newest : DATES[slug];
+  return date ? `<lastmod>${date}</lastmod>` : '';
+}
+
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
   ...ROUTES.filter((route) => route.path !== '/404').map(
-    (route) => `  <url><loc>${escape(base + route.path)}</loc></url>`,
+    (route) => `  <url><loc>${escape(base + route.path)}</loc>${lastmod(route)}</url>`,
   ),
   '</urlset>',
   '',

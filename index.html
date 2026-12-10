@@ -3,23 +3,45 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#12110D" />
+    <meta name="theme-color" content="#1B120D" />
 
+    <!-- head:start — everything between these two marks is written fresh for
+         every address by scripts/prerender.js. What is here is the homepage's
+         own, which is what the dev server and any build that skipped the
+         prerender will serve. Do not put a tag between them that should not
+         change from page to page: it will be thrown away on all of them but
+         this one. -->
     <title>Austin Davis — Stories about remembering how to live.</title>
     <meta name="description" content="Reflections on life, family, time, and the things we don't understand until much later. Writing by Austin Davis." />
     <meta name="author" content="Austin Davis" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 
     <link rel="canonical" href="https://austinrdavis.com/" />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Austin Davis — Stories about remembering how to live." />
     <meta property="og:description" content="Reflections on life, family, time, and the things we don't understand until much later." />
-    <meta property="og:image" content="https://austinrdavis.com/images/hero/wood-1600.webp" />
+    <meta property="og:image" content="https://austinrdavis.com/og/austin-davis.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Austin Davis — writer, poet, storyteller." />
     <meta property="og:url" content="https://austinrdavis.com/" />
+    <meta property="og:site_name" content="Austin Davis" />
+    <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Austin Davis — Stories about remembering how to live." />
+    <meta name="twitter:description" content="Reflections on life, family, time, and the things we don't understand until much later." />
+    <meta name="twitter:image" content="https://austinrdavis.com/og/austin-davis.jpg" />
+    <meta name="twitter:image:alt" content="Austin Davis — writer, poet, storyteller." />
+    <!-- head:end -->
 
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <!-- The initials, drawn once in the site's own Garamond rather than named
+         as a font in an SVG, which is the reader's font and not ours. See
+         scripts/icons.mjs. -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
 
     <!-- Fonts are served from this origin (see src/styles/fonts.css). The
          faces the first screen needs — the hero headline and the wordmark

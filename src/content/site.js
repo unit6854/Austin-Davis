@@ -138,6 +138,11 @@ import {
  * were supplied by Austin in December 2026 and converted at quality 90,
  * which is what he asked for; the widest is the source's own 1344, so
  * nothing is enlarged.
+ *
+ * The exception is the room in "The Years Beneath the Dust", replaced on
+ * 10 December 2026 with a new photograph and cut at quality 100 at his
+ * word. That is why its three files are around four times the size of
+ * every other picture here.
  */
 const WRITING_WIDTHS = [880, 1280, 1344];
 
@@ -161,7 +166,7 @@ const MEANS = {
   'the-edge-of-a-cliff-or-the-bottom-of-the-sea': 0.393,
   'the-people-i-thought-would-be-here': 0.313,
   'the-things-i-didnt-understand': 0.245,
-  'the-years-beneath-the-dust': 0.42,
+  'the-years-beneath-the-dust': 0.341,
   'thoughts-of-the-night': 0.144,
 };
 
@@ -180,7 +185,7 @@ export const STORIES = [
     slug: 'the-years-beneath-the-dust',
     scene: picture(
       'the-years-beneath-the-dust',
-      'A tan leather couch in a quiet room, late sun coming through a sliding glass door and catching the dust in the air.',
+      'A tan leather sofa in a quiet room, the sun going down over the water beyond a sliding glass door, the light falling in bars across the floor and catching the dust in the air.',
     ),
     date: '2026-12-09',
     description:

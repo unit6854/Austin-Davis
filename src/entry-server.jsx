@@ -56,6 +56,18 @@ function preloadOf(scene) {
   };
 }
 
+/**
+ * The picture a link to this address previews as — see scripts/og-images.mjs.
+ *
+ * Not the page's own photograph, which is WebP and 16:9. A preview wants
+ * 1200x630 and, in several of the places a link gets pasted, still wants a
+ * JPEG; and a bare photograph with no title on it says nothing about what
+ * was linked. So every piece of writing has a card of its own with its name
+ * set on its own picture, and everything else takes the site's card.
+ */
+const SITE_CARD = '/og/austin-davis.jpg';
+const cardFor = (piece) => (piece.scene ? `/og/${piece.slug}.jpg` : SITE_CARD);
+
 /** Every address the site answers on, with the head it should be served with. */
 export const ROUTES = [
   {
@@ -64,6 +76,8 @@ export const ROUTES = [
     description:
       'Reflections on life, family, time, and the things we don’t understand until much later. Writing by Austin Davis.',
     image: HERO.photo.src,
+    card: SITE_CARD,
+    cardAlt: 'Austin Davis — writer, poet, storyteller.',
     /* the photograph the homepage opens on — the one picture on the site
        worth fetching before the bundle has parsed. It carries four widths of
        its own under a name of its own, so it is spelled out here rather
@@ -88,6 +102,8 @@ export const ROUTES = [
         : onTheWood
           ? ABOUT_SCENE.src
           : `${SCENES.road.base}-1280.webp`,
+      card: SITE_CARD,
+      cardAlt: 'Austin Davis — writer, poet, storyteller.',
       /* the wood carries a srcset of its own, so the preload has to carry
          the same one — otherwise the browser fetches the 1280 cut here and
          the element then asks for whichever width it actually wants, and
@@ -108,6 +124,8 @@ export const ROUTES = [
        stop that ends it taken off so the credit reads on from it */
     description: `“${poem.stanzas[0][0].replace(/[,.;:—–-]+$/, '')}” — a poem by Austin Davis.`,
     image: `${(poem.scene ?? SCENES.poems).base}-1280.webp`,
+    card: cardFor(poem),
+    cardAlt: `${poem.title} — a poem by Austin Davis.`,
     preload: preloadOf(poem.scene) ?? SCENES.poems.base,
   })),
   ...STORIES.map((story) => ({
@@ -115,6 +133,9 @@ export const ROUTES = [
     title: `${story.title} — Austin Davis`,
     description: story.description,
     image: `${(story.scene ?? SCENES.stories).base}-1280.webp`,
+    card: cardFor(story),
+    cardAlt: `${story.title} — a story by Austin Davis.`,
+    published: story.date,
     preload: preloadOf(story.scene) ?? SCENES.stories.base,
   })),
   /* The page for an address that does not exist. Netlify serves 404.html
@@ -126,6 +147,8 @@ export const ROUTES = [
     title: 'Not here — Austin Davis',
     description: 'There is nothing at this address. The way back to the road is on the page.',
     image: `${SCENES.road.base}-1280.webp`,
+    card: SITE_CARD,
+    cardAlt: 'Austin Davis — writer, poet, storyteller.',
     preload: SCENES.road.base,
   },
 ];
