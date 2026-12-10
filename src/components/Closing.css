@@ -17,9 +17,8 @@
      tear off and leaves the paper meeting the dark on a straight line with
      a stray squiggle below it. And the lamp inside cannot be clipped by a
      scrollport either, because a sticky child measures itself against the
-     nearest one and would never move. The lamp is sticky, so it can only
-     ever overhang the foot of the band by the few pixels the band falls
-     short of a window — onto the body, which is this same espresso. */
+     nearest one and would never move. What stops the lamp hanging out of
+     the foot of the band is its own height — see .closing__lamp. */
 }
 
 /* Under the weather, not over it.
@@ -71,6 +70,22 @@
   display: block;
   height: 100vh;
   height: 100svh;
+
+  /* and never taller than the band it is lit inside.
+
+     A window's worth of lamp in a band that is shorter than the window
+     hung out of the bottom of the page — and because the thing hanging
+     out is a box and not just paint, the page grew to hold it. That is
+     the screen of empty brown under the footer on every page whose
+     closing is short: Poems, About, Start Here, Contact. It was not a
+     colour or a margin, it was this.
+
+     Where the band is taller than the window, 100% is the larger of the
+     two and the lamp keeps its window's height and travels. Where the
+     band is shorter, there is nothing to travel through — the whole of it
+     is on screen at once — so the lamp is simply the band, and the page
+     ends where the footer does. */
+  max-height: 100%;
   background:
     radial-gradient(
       46% 62% at 14% 62%,

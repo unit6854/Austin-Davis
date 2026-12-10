@@ -82,3 +82,17 @@
 }
 
 .poem-page__sheet .poem-sheet { margin-inline: 0; }
+
+/* ---------- the writing sits higher on a poem's photograph ----------
+   Only the poems: the poem pictures are quieter in their lower half and
+   busier through the middle than the story ones, and the eyebrow and title
+   were landing where the frame has the most in it. The band keeps its own
+   height; the copy is lifted off the torn edge by a margin rather than a
+   transform, so nothing inside it gets its own compositing layer and the
+   reveal transforms on the eyebrow and the title still run.
+
+   Both the poems page and an open poem carry .poems on the article, so this
+   one rule covers them and reaches nothing else. */
+.poems .page-head--scene .page-head__inner {
+  margin-bottom: 50px;
+}

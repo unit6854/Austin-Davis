@@ -170,6 +170,129 @@ button, input {
 }
 button { cursor: pointer; }
 
+/* ==========================================================================
+   The pen and the margin — the cursor, and the scrollbar.
+
+   Both are drawn rather than left to the operating system, because the
+   page is a sheet of paper and the two bits of chrome a reader keeps in
+   the corner of their eye were the last things on it that belonged to
+   Windows.
+
+   The cursor is a dip-pen nib: dark body, cream outline, a slit down the
+   middle and a breather hole. The cream outline is not decoration — it is
+   what keeps the nib visible where the page turns to photograph, and the
+   dark body is what keeps it visible on the paper. The tip is the hotspot,
+   at 2,2, so the nib points at exactly what an arrow would have.
+
+   It is a PNG, not an SVG. Safari does not take an SVG cursor at all and
+   drops the whole declaration when it is given one, which would have left
+   every Mac reader with the system arrow. Two sizes are shipped and the
+   2x is handed over through image-set in its own rule, because an invalid
+   value anywhere in a cursor list throws out the list.
+   ========================================================================== */
+html {
+  cursor: url(/cursors/nib-32.png) 2 2, auto;
+}
+
+@supports (cursor: image-set(url(/cursors/nib-32.png) 1x) 2 2, auto) {
+  html {
+    cursor: image-set(url(/cursors/nib-64.png) 2x, url(/cursors/nib-32.png) 1x) 2 2, auto;
+  }
+}
+
+/* Anything that can be opened gets the same nib with its outline in gold:
+   the pen is inked. `pointer` stays as the fallback so a browser that
+   cannot load the file still says the thing is a link. */
+a[href],
+button,
+summary,
+[role="button"],
+label[for],
+input[type="submit"],
+.door__link {
+  cursor: url(/cursors/nib-gold-32.png) 2 2, pointer;
+}
+
+@supports (cursor: image-set(url(/cursors/nib-gold-32.png) 1x) 2 2, pointer) {
+  a[href],
+  button,
+  summary,
+  [role="button"],
+  label[for],
+  input[type="submit"],
+  .door__link {
+    cursor: image-set(url(/cursors/nib-gold-64.png) 2x, url(/cursors/nib-gold-32.png) 1x) 2 2, pointer;
+  }
+}
+
+/* A field is the one place the system cursor is better than ours: the
+   I-beam is how a reader knows they can put a caret in it. */
+input:not([type="submit"]),
+textarea,
+select {
+  cursor: auto;
+}
+
+button:disabled,
+input:disabled,
+[aria-disabled="true"] { cursor: default; }
+
+/* A finger does not need a pen, and the file would be downloaded for
+   nothing on a phone. */
+@media (pointer: coarse) {
+  html,
+  a[href],
+  button,
+  summary,
+  [role="button"],
+  label[for],
+  input[type="submit"],
+  .door__link { cursor: auto; }
+}
+
+/* ---------- the margin ----------
+   A narrow track the colour of the warm paper, hairlined on its inside
+   edge like the gutter of a bound book, and a thumb in the amber the site
+   uses for everything a reader can act on. The thumb is inset by a
+   transparent border rather than made narrow, so it keeps a full-height
+   hit area while reading as a thin gilt bar.
+
+   Chrome understands both `scrollbar-color` and ::-webkit-scrollbar, and
+   the first of those wins when both are given — which would throw away
+   the rounding and the inset. So the standard properties are handed only
+   to a browser that does not know the pseudo-element, which in practice
+   means Firefox. */
+::-webkit-scrollbar { width: 13px; height: 13px; }
+
+::-webkit-scrollbar-track {
+  background: var(--paper-warm);
+  box-shadow: inset 1px 0 0 rgba(33, 23, 17, 0.11);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--gold-soft);
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(255, 255, 255, 0) 46%,
+    rgba(27, 18, 13, 0.22) 100%
+  );
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover { background-color: var(--amber); }
+::-webkit-scrollbar-thumb:active { background-color: var(--ink-soft); }
+::-webkit-scrollbar-corner { background: var(--paper-warm); }
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--gold-soft) var(--paper-warm);
+  }
+}
+
 ::selection { background: rgba(188, 144, 87, 0.32); color: var(--cream); }
 
 :focus-visible {
