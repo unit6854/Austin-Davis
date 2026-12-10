@@ -492,6 +492,16 @@ export const BUILDING = {
     'I build websites for small local businesses. It is ordinary work and I like it — it pays for the time the writing takes, and it keeps me talking to people.',
     'I mention it only so you know I am an ordinary person with an ordinary life. None of it is why you’re here.',
   ],
+
+  /* The business, named once and linked once. The words and the address are
+     the ones Austin gave for the About page (ABOUT.start.business) and are
+     repeated rather than imported, because BUILDING is declared above ABOUT
+     in this file. If one is ever changed, change both. */
+  business: {
+    line: 'The business is AdLogic.',
+    label: 'adlogic.tech',
+    href: 'https://adlogic.tech',
+  },
   closing: {
     line: 'The writing is the other thing, and it is kept separate for a reason.',
     ways: [

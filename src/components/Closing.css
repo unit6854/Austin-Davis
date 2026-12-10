@@ -3,6 +3,8 @@
    ========================================================================== */
 
 .closing {
+  --closing-fade: clamp(150px, 20vw, 280px);
+
   position: relative;
   /* room at the top for the torn edge to hang over the paper above */
   margin-top: var(--rip);
@@ -44,6 +46,23 @@
   /* no overflow of its own — the band clips, and a scrollport here would
      pin the sticky lamp to this box and stop it moving. See .closing. */
   pointer-events: none;
+
+  /* The weather fades in over the first few inches of the band, and the
+     reason is the torn edge above it.
+
+     The tear hangs about a hundred pixels over the paper, and that hundred
+     pixels is the sheet's own body: flat espresso, with no field over it,
+     because the field is this box and this box begins where the band does.
+     So the band began on a dead straight line all the way across — flat
+     dark above it, lit dark below — a hand's width under a torn edge whose
+     whole job is to make sure no straight line is drawn there.
+
+     Fading the field in from nothing at the band's top edge makes the two
+     the same colour exactly where they meet. The depth is more than the
+     tear's overhang, so the change is never fast enough to read as an edge
+     of its own. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--closing-fade));
+  mask-image: linear-gradient(to bottom, transparent 0, #000 var(--closing-fade));
 }
 
 .closing__lamp {

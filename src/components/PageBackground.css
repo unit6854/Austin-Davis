@@ -178,13 +178,33 @@
    picture from glaring against cream type, and it is light enough to leave
    the photograph looking like the photograph. */
 .page-bg--band .page-bg__veil {
-  background: linear-gradient(
-    180deg,
-    rgba(9, 9, 8, 0.5) 0%,
-    rgba(9, 9, 8, 0.2) 32%,
-    rgba(9, 9, 8, 0.24) 62%,
-    rgba(9, 9, 8, 0.5) 100%
-  );
+  background:
+    /* The shade the writing is read on.
+
+       It was a box behind the words for a day: an ellipse painted on a
+       pseudo-element sized to the text block. The ellipse had no edge, but
+       the box did, and the box was only a little wider than the writing —
+       so the gradient was still at a third of its weight when it ran out of
+       element, and every photograph on the site wore a faint rectangle with
+       four straight sides. A soft shape inside a hard box is a hard box.
+
+       It belongs to the band, which is the full width of the window and has
+       no edge anywhere a reader can see. The shade is lowest and heaviest
+       where the title stands and gone long before any of it matters. */
+    radial-gradient(
+      76% 88% at 50% 64%,
+      rgba(9, 9, 8, 0.5) 0%,
+      rgba(9, 9, 8, 0.38) 34%,
+      rgba(9, 9, 8, 0.16) 66%,
+      rgba(9, 9, 8, 0) 92%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(9, 9, 8, 0.5) 0%,
+      rgba(9, 9, 8, 0.2) 32%,
+      rgba(9, 9, 8, 0.24) 62%,
+      rgba(9, 9, 8, 0.5) 100%
+    );
 }
 
 /* The band is wide and shallow, so the vignette it inherits — drawn for a

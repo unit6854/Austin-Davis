@@ -245,14 +245,14 @@
    fit-content, so it only ever grows to what the writing needs. */
 .story-page__paper {
   margin-top: clamp(2.75rem, 6vw, 4.75rem);
-  max-width: 63rem;
+  max-width: 69rem;
 }
 
 /* The measure is set by the longest line Austin actually wrote, not by a
    prose ideal: every wrap puts a hanging indent on screen, and those read as
    indents he did not write. Wide enough here that 143 of the 144 lines in
    the memoir sit on one line. */
-.story-page__body { max-width: 47rem; }
+.story-page__body { max-width: 52rem; }
 
 /* Each stanza keeps the author's own line breaks; the space between them
    does the work that paragraph indents would do in prose. */

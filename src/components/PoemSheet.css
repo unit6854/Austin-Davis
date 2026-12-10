@@ -6,7 +6,7 @@
   /* A poem's lines are short and a story's page would strand them — but
      the sheet only grows to its longest line, and the cap is set so that
      the longest line in the notebook (79 characters) still sits on one. */
-  max-width: min(100%, 46rem);
+  max-width: min(100%, 51rem);
   padding:
     clamp(2rem, 4.6vw, 3.25rem)
     clamp(1.6rem, 4.6vw, 3.5rem)
@@ -42,7 +42,7 @@
 .poem-prose {
   font-family: var(--serif);
   font-weight: 500;
-  font-size: clamp(1.0625rem, 1.55vw, 1.1875rem);
+  font-size: clamp(1.125rem, 1.74vw, 1.3125rem);
   line-height: 1.66;
   color: var(--ink);
   text-shadow: 0 0 0.35px rgba(32, 28, 23, 0.3);
@@ -87,7 +87,7 @@
     padding-inline: clamp(1.25rem, 5.5vw, 2rem);
   }
   .poem-prose {
-    font-size: clamp(1rem, 4.2vw, 1.0625rem);
+    font-size: clamp(1.0625rem, 4.6vw, 1.1875rem);
     line-height: 1.62;
   }
   .poem-prose .line {

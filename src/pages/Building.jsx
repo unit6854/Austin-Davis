@@ -37,15 +37,37 @@ export default function Building() {
               {paragraph}
             </Reveal>
           ))}
+
+          {/* where the work actually lives — the one outward link on the
+              page, named and linked the way the About page names it. It
+              belongs inside .prose, which is what sets the space between
+              one paragraph and the next. */}
+          {BUILDING.business ? (
+            <Reveal
+              as="p"
+              className="prose__para"
+              delay={300 + BUILDING.paragraphs.length * 80}
+            >
+              {BUILDING.business.line}{' '}
+              <a
+                className="quiet-link"
+                href={BUILDING.business.href}
+                target="_blank"
+                rel="noreferrer noopener"
+              >
+                {BUILDING.business.label}
+              </a>
+            </Reveal>
+          ) : null}
         </div>
 
-        <Reveal className="rule-draw page__rule" delay={300 + BUILDING.paragraphs.length * 80} />
+        <Reveal className="rule-draw page__rule" delay={360 + BUILDING.paragraphs.length * 80} />
 
-        <Reveal as="p" className="page__empty" delay={380 + BUILDING.paragraphs.length * 80}>
+        <Reveal as="p" className="page__empty" delay={440 + BUILDING.paragraphs.length * 80}>
           {BUILDING.closing.line}
         </Reveal>
 
-        <Reveal className="ways" delay={440 + BUILDING.paragraphs.length * 80}>
+        <Reveal className="ways" delay={500 + BUILDING.paragraphs.length * 80}>
           {BUILDING.closing.ways.map((way) => (
             <Link key={way.to} to={way.to} className="ways__link">
               {way.label}
