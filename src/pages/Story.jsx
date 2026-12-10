@@ -69,7 +69,9 @@ export default function Story() {
           {/* data-piece names the source on anything copied out of it —
               see lib/quote.js */}
           <div
-            className="writing sheet-prose story-page__body"
+            className={`writing sheet-prose story-page__body${
+              story.setting === 'paragraphs' ? ' sheet-prose--paragraphs' : ''
+            }`}
             data-piece={story.title}
           >
             {story.stanzas.map((stanza, index) => {

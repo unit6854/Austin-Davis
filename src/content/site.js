@@ -191,6 +191,13 @@ export const STORIES = [
       'I used to think I was living.',
     ],
     stanzas: THE_YEARS_BENEATH_THE_DUST,
+    /* How the piece is written, which decides how it is set. 'lines' is the
+       default and the other two stories take it: a line at a time, the
+       author's breaks kept, a wrap hung under its own line. This one is
+       written in paragraphs — each string here is a paragraph of twenty-five
+       words or so, not a line — so it is set as paragraphs, flush left with
+       space between them. See .sheet-prose--paragraphs in Sheet.css. */
+    setting: 'paragraphs',
     cta: 'Read the story',
   },
   {

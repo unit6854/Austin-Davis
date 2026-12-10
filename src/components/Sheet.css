@@ -159,6 +159,31 @@
   text-indent: -1.4em;
 }
 
+/* ---------- a piece written in paragraphs ----------
+
+   The hanging indent above is for writing set down a line at a time, where
+   the breaks are the author's and a wrap has to be told apart from one.
+   Two of the three stories are written that way: short declarative lines,
+   six or seven words, that almost never reach the end of the measure.
+
+   "The Years Beneath the Dust" is not. Its lines average twenty-five words,
+   because each one is a paragraph — so nearly every one wrapped three or
+   four times, and every wrap took the hanging indent. The result was a
+   first line flush and the rest of the paragraph stepped in, over and over
+   down the page. There is nothing to tell apart in a piece like that: a new
+   paragraph is already a new block with space over it.
+
+   So a piece says which it is, and the writing is set the way it was
+   written. See "setting" in content/site.js. */
+.sheet-prose--paragraphs .line {
+  padding-left: 0;
+  text-indent: 0;
+}
+
+.sheet-prose--paragraphs .line + .line {
+  margin-top: 0.9em;
+}
+
 @media (max-width: 620px) {
   .sheet {
     min-width: 0;
@@ -173,8 +198,13 @@
     padding-left: 0.85em;
     text-indent: -0.85em;
   }
+  .sheet-prose--paragraphs .line {
+    padding-left: 0;
+    text-indent: 0;
+  }
 }
 
+/* the lean moved to the paper on 2026-12-10 — see .sheet__surface */
 @media (prefers-reduced-motion: reduce) {
-  .sheet { transform: none; }
+  .sheet__surface { transform: none; }
 }
