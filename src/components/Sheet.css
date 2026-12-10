@@ -29,15 +29,33 @@
     clamp(1.5rem, 4.6vw, 3.75rem)
     clamp(2.5rem, 6vw, 4.5rem);
   color: var(--ink);
-  transform: rotate(var(--tilt, 0deg));
 }
 
 /* ---------- the paper itself ---------- */
+/* The lean is the paper's, not the writing's.
+
+   It used to be on .sheet, which meant the type leaned with the page — and
+   on a long piece that is not a charming tilt, it is a left margin that
+   walks. A sheet turns its height into sideways drift at the rate of the
+   angle: a fifth of a degree over a story three thousand pixels tall moved
+   the first letter of the last paragraph thirteen pixels right of the first
+   letter of the first. Austin read that as stray spaces in the file, which
+   is exactly what it looks like, and it was worst on the longest story
+   because the drift is the height.
+
+   There are no stray spaces. Every string in src/content/writing was
+   checked, character by character, for leading and trailing whitespace,
+   tabs, doubled spaces and the invisible unicode ones. The text is clean.
+
+   So the sheet stands square and the paper underneath it leans instead:
+   the edges, the shadow, the stains and the worn corners all lie askew on
+   the desk, and the writing on top keeps a true left margin. */
 .sheet__surface {
   position: absolute;
   inset: 0;
   z-index: -1;
   overflow: hidden;
+  transform: rotate(var(--tilt, 0deg));
 
   /* cut corners, but soft — paper is never quite square */
   border-radius: 2px 3px 2px 4px / 3px 2px 4px 2px;
