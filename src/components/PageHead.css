@@ -142,5 +142,35 @@
     0 1px 10px rgba(9, 9, 8, 0.6);
 }
 
+/* ---------- the shade the writing stands on ----------
+   Added 2026-12-09, and it is what let the veil over the whole picture come
+   up by two stops (components/PageBackground.css).
+
+   A pool of shade the size and shape of the writing, laid under it and
+   nowhere else: an ellipse that is almost black where the title is and gone
+   before it reaches the edge of the frame. It reads as shadow rather than as
+   a panel, because it has no edge of its own anywhere — which is the whole
+   difference between this and the slab of black that interior pages used to
+   put behind their titles.
+
+   It is a gradient, not a blurred layer. A filter on a box this size is
+   painted again on every scroll frame, and the band is at the top of the
+   page where the scrolling starts. */
+.page-head--scene .page-head__inner::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -3.5rem -7vw -3rem;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      112% 108% at 38% 50%,
+      rgba(9, 9, 8, 0.66) 0%,
+      rgba(9, 9, 8, 0.5) 38%,
+      rgba(9, 9, 8, 0.22) 64%,
+      rgba(9, 9, 8, 0) 82%
+    );
+}
+
 /* ---------- on paper ---------- */
 .page-head:not(.page-head--scene) .page-head__intro { color: var(--cream-dim); }

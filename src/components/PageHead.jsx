@@ -19,8 +19,8 @@ import './PageHead.css';
  * keeps the measure and the rhythm, and simply stands on the paper.
  *
  * `full` asks the band to take the picture's own shape where there is room,
- * so the whole frame is shown rather than a third of it being cut away. The
- * poems use it; the stories keep the shallower band they were composed on.
+ * so the whole frame is shown rather than a third of it being cut away.
+ * Every page with a photograph of its own passes it.
  */
 export default function PageHead({ scene, eyebrow, title, intro, full = false }) {
   const footRef = useRef(null);

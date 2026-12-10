@@ -141,11 +141,36 @@ import {
  */
 const WRITING_WIDTHS = [880, 1280, 1344];
 
+/**
+ * Each picture's own average brightness, nought to one, measured off the
+ * file with ImageMagick and recorded here so the page can give a dark
+ * photograph its light back without anybody guessing at a number. The two
+ * street lamps at night sit at 0.14 where the room with the sun in it sits
+ * at 0.42 — three times the light. See components/PageBackground, liftFor.
+ *
+ * Re-measure the entry if a picture is ever replaced.
+ */
+const MEANS = {
+  'a-recollection-of-my-heart': 0.213,
+  'from-the-depths': 0.28,
+  'lost-in-wonderland': 0.359,
+  'music-intertwined-with-love': 0.3,
+  'specks-of-dust': 0.263,
+  'streetlight-soliloquy': 0.146,
+  'the-battlefield-of-us': 0.333,
+  'the-edge-of-a-cliff-or-the-bottom-of-the-sea': 0.393,
+  'the-people-i-thought-would-be-here': 0.313,
+  'the-things-i-didnt-understand': 0.245,
+  'the-years-beneath-the-dust': 0.42,
+  'thoughts-of-the-night': 0.144,
+};
+
 const picture = (slug, alt) => ({
   base: `/images/writing/${slug}`,
   widths: WRITING_WIDTHS,
   width: 1344,
   height: 756,
+  mean: MEANS[slug],
   alt,
 });
 
@@ -402,40 +427,53 @@ export const PAGES = {
   },
 };
 
-/* Everything except the story Start Here opens with. Local: nothing
-   outside this file needs it, and it used to be exported for a homepage
-   band that the rebuild removed. */
-const OTHER_STORIES = STORIES.filter((story) => story.slug !== FIRST_DOOR.slug);
-
 /**
- * The Start Here page: the few doors, in the order someone arriving cold
- * should try them. Each one's words are the piece's own.
+ * The Start Here page.
+ *
+ * It was a list of doors — a title and a line each, no pictures — until
+ * 2026-12-09. It is a table with everything Austin has written laid out on
+ * it now: every story and every poem, each on its own card with its own
+ * photograph, and a question at the top about how long the reader has, which
+ * is the only question somebody arriving cold from a video can actually
+ * answer. See pages/StartHere.
+ *
+ * The pieces themselves are not listed here. They are STORIES and POEMS, and
+ * this page shows all of them, so a new poem appears on it the day it is
+ * published without anybody remembering to add it.
  */
 export const START_HERE = {
-  doors: [
-    {
-      label: FIRST_DOOR.title,
-      description: FIRST_DOOR.description,
-      to: `/stories/${FIRST_DOOR.slug}`,
-      note: 'Start with this one.',
-    },
-    ...OTHER_STORIES.map((story) => ({
-      label: story.title,
-      description: story.description,
-      to: `/stories/${story.slug}`,
-    })),
-    {
-      label: 'The poems',
-      description: 'Words I’ve carried with me for years.',
-      to: '/poems',
-    },
-    {
-      label: 'About Austin',
-      description: 'Why any of this is here.',
-      to: '/about',
-    },
+  question: 'How long have you got?',
+
+  /* The three answers. They are cut on reading time, counted from the
+     writing (lib/reading.js) rather than typed in here — which at the
+     moment means the poems fall on one side and the stories on the other,
+     but it will keep being true of whatever is published next. */
+  filters: [
+    { id: 'all', label: 'Everything' },
+    { id: 'short', label: 'A few minutes' },
+    { id: 'long', label: 'A long sit' },
   ],
-  /* The videos get a door the moment there are videos. Until then the page
+
+  /* the die-roll, for a reader who would rather not choose */
+  surprise: 'Pick one for me',
+  chosen: 'This one.',
+
+  /* the one that is pinned to the front of the table, and why it is the
+     one — the gentler way in, with the harder pieces behind it rather than
+     meeting somebody at the door. It is pinned deliberately, so featuring a
+     new story does not move it. */
+  first: FIRST_DOOR.slug,
+  firstNote: 'Start with this one.',
+
+  elsewhere: {
+    line: 'And the two that aren’t writing:',
+    links: [
+      { label: 'About Austin', to: '/about' },
+      { label: 'Say something', to: '/contact' },
+    ],
+  },
+
+  /* The videos get a card the moment there are videos. Until then the page
      says nothing about them rather than showing an empty shelf. */
   closing: 'That’s the whole site. Take whichever one you like.',
 };

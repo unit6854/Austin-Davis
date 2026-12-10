@@ -55,6 +55,7 @@ export default function Story() {
         eyebrow="Story"
         title={story.title}
         intro={story.description}
+        full
       />
 
       <div className="shell page__inner">

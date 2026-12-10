@@ -25,6 +25,7 @@ export default function Contact() {
         eyebrow={page.eyebrow}
         title={page.title}
         intro={page.intro}
+        full
       />
 
       <div className="shell page__inner">

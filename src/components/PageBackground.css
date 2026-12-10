@@ -54,16 +54,17 @@
 }
 
 /* The manuscript was photographed in a dim room, and the poems and letters
-   pages share it. It needs the light back and much less veil than a scene
-   shot into a window does. */
+   pages share it. It needs much less veil than a scene shot into a window
+   does. The light it gets back is set from the file's own measured
+   brightness instead of from a number here — see content/site.js, MEANS,
+   and PageBackground.jsx, liftFor. */
 .page-bg[data-scene="poems"],
 .page-bg[data-scene="letters"] {
-  --veil-top: 0.62;
-  --veil-upper: 0.34;
-  --veil-mid: 0.26;
-  --veil-lower: 0.36;
-  --veil-bottom: 0.66;
-  --scene-lift: 1.22;
+  --veil-top: 0.5;
+  --veil-upper: 0.24;
+  --veil-mid: 0.18;
+  --veil-lower: 0.26;
+  --veil-bottom: 0.56;
 }
 
 /* The road is the brightest of them; it is the ground the 404 stands on. */
@@ -165,14 +166,45 @@
    meet without a visible join.
    ========================================================================== */
 
+/* Lightened 2026-12-09. The veil was doing two jobs at once: holding the
+   corners of the frame down, and making a ground for the type. It was set
+   for the second, which left every picture in the band a stop or two darker
+   than it was taken — and the darkest of them, a street lamp at night, close
+   to unreadable as a photograph.
+
+   The two jobs are separate now. The corners are the vignette's, just below;
+   the ground under the writing is a soft pool of shade the size of the
+   writing, drawn in components/PageHead. So the veil only has to keep the
+   picture from glaring against cream type, and it is light enough to leave
+   the photograph looking like the photograph. */
 .page-bg--band .page-bg__veil {
   background: linear-gradient(
     180deg,
-    rgba(9, 9, 8, 0.72) 0%,
-    rgba(9, 9, 8, 0.42) 34%,
-    rgba(9, 9, 8, 0.5) 68%,
-    rgba(9, 9, 8, 0.74) 100%
+    rgba(9, 9, 8, 0.5) 0%,
+    rgba(9, 9, 8, 0.2) 32%,
+    rgba(9, 9, 8, 0.24) 62%,
+    rgba(9, 9, 8, 0.5) 100%
   );
+}
+
+/* The band is wide and shallow, so the vignette it inherits — drawn for a
+   layer the shape of the whole viewport — barely reached its corners. This
+   one is cut to the band: the middle of the frame is left entirely alone and
+   the four corners go down hard, which is what stops a full-width photograph
+   from reading as a strip pasted across the top of the page. */
+.page-bg--band .page-bg__vignette {
+  background:
+    radial-gradient(
+      78% 120% at 50% 44%,
+      rgba(9, 9, 8, 0) 34%,
+      rgba(9, 9, 8, 0.3) 72%,
+      rgba(9, 9, 8, 0.74) 100%
+    ),
+    radial-gradient(
+      132% 150% at 50% 50%,
+      rgba(9, 9, 8, 0) 58%,
+      rgba(9, 9, 8, 0.44) 100%
+    );
 }
 
 /* A strip of near-black used to close the band's bottom edge, so it handed

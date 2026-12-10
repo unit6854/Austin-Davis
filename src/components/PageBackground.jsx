@@ -27,28 +27,55 @@ const WIDTHS = [880, 1280, 1684];
 const SCENES = {
   stories: {
     base: '/images/pages/stories',
+    mean: 0.218,
     alt: 'A stack of old books on a windowsill at sunset, a lantern lit behind them.',
   },
   poems: {
     base: '/images/pages/poems',
+    mean: 0.176,
     alt: 'A handwritten manuscript on a wooden desk, a pen beside it, late light across the boards.',
   },
   road: {
     base: '/images/seasons/summer',
+    mean: 0.211,
     alt: 'The road in summer, at sunrise, past an open cotton field.',
   },
   journey: {
     base: '/images/pages/journey',
+    mean: 0.208,
     alt: 'A field gate at sunrise, mist over the valley and a track leading away.',
   },
 };
+
+/**
+ * How much light a photograph is given back.
+ *
+ * `mean` is the picture's own average brightness, nought to one, measured
+ * off the file. The scenes were not shot in the same light: a lamp on an
+ * empty street at night measures 0.14 where a room with the sun coming in
+ * measures 0.42, and one veil heavy enough to carry cream type on the bright
+ * one closed the dark one to nearly nothing.
+ *
+ * `brightness()` multiplies, so a picture is brought up to the same working
+ * level by the ratio between the two — up to half again and no further,
+ * because past that a night picture stops being night and the grain comes up
+ * with it. A photograph already at the level is left as it was taken.
+ */
+const WORKING_MEAN = 0.3;
+const MAX_LIFT = 1.5;
+
+export function liftFor(mean) {
+  if (!mean || mean >= WORKING_MEAN) return 1;
+  return Math.min(MAX_LIFT, Math.round((WORKING_MEAN / mean) * 100) / 100);
+}
 
 const srcsetFor = (base, widths = WIDTHS) =>
   widths.map((w) => `${base}-${w}.webp ${w}w`).join(', ');
 
 /**
  * A scene is either one of the four above, named, or a piece of writing's
- * own picture passed in whole: `{ base, alt, widths?, width?, height? }`.
+ * own picture passed in whole:
+ * `{ base, alt, widths?, width?, height?, mean? }`.
  *
  * Every story and every poem but one has a photograph of its own now, so
  * the named scenes are the fallbacks — the shelf of books, the manuscript —
@@ -85,6 +112,7 @@ export default function PageBackground({ scene, inline = false, band = false }) 
     <div
       className={`page-bg${inline ? ' page-bg--inline' : ''}${band ? ' page-bg--band' : ''}`}
       data-scene={typeof scene === 'string' ? scene : undefined}
+      style={{ '--scene-lift': liftFor(found.mean) }}
       aria-hidden="true"
     >
       <div className="page-bg__frame">

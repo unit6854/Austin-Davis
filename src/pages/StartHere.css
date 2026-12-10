@@ -1,0 +1,266 @@
+/* ==========================================================================
+   Start Here — the table everything is laid out on.
+
+   The page was a column of doors until 2026-12-09: a title, a line and an
+   arrow each, and not one photograph. See pages/StartHere.jsx for why it
+   became this.
+
+   Two things hold it together. The cards are the site's own card, paper on
+   paper, nothing new invented for this page. And nothing ever moves: the
+   two columns are fixed when the page is built, and answering the question
+   at the top dims what it rules out instead of taking it away, so the table
+   stays exactly where the reader last saw it.
+   ========================================================================== */
+
+.start-ask {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  border-bottom: 1px solid var(--cream-hair);
+}
+
+.start-ask__question {
+  margin: 0 0 clamp(1.1rem, 2.2vw, 1.6rem);
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 3.2vw, 2.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.012em;
+  color: var(--ink-dark);
+}
+
+.start-ask__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(0.9rem, 2.4vw, 2rem);
+}
+
+.start-ask__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* The die roll. Not a pill — it does not answer the question, it declines
+   it — so it is set as a line of small capitals with a rule under it, the
+   same way every other "do this" on a page of paper is set. */
+.start-ask__dice {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35em 0 0.3em;
+  border: 0;
+  border-bottom: 1px solid var(--cream-hair);
+  background: transparent;
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-dark);
+  cursor: pointer;
+  transition: color 420ms var(--ease), border-color 420ms var(--ease);
+}
+
+.start-ask__dice:hover,
+.start-ask__dice:focus-visible { color: var(--amber); border-color: var(--amber); }
+
+.start-ask__count {
+  margin: clamp(0.9rem, 1.8vw, 1.25rem) 0 0;
+  font-size: 1.125rem;
+  color: var(--ink-soft);
+}
+
+/* ---------- the table ---------- */
+
+.start-deck {
+  display: grid;
+  grid-template-columns: 1.06fr 0.94fr;
+  align-items: start;
+  gap: clamp(1.25rem, 2.6vw, 2.25rem);
+  margin-top: clamp(2rem, 4vw, 3.25rem);
+}
+
+.start-deck__column {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.5rem, 3vw, 2.75rem);
+}
+
+/* the hang — the right column starts lower, which is the whole reason the
+   page reads as a table rather than as a grid */
+.start-deck__column:last-child { margin-top: clamp(2.5rem, 7vw, 6rem); }
+
+.door {
+  position: relative;
+  padding: clamp(0.7rem, 1.1vw, 0.95rem);
+  transform: rotate(var(--tilt, 0deg));
+}
+
+/* the card straightens under the hand */
+.door:hover,
+.door:focus-within {
+  transform: rotate(0deg) translateY(-3px);
+  box-shadow:
+    0 2px 3px rgba(33, 23, 17, 0.05),
+    0 24px 48px -22px rgba(33, 23, 17, 0.26);
+}
+
+.door__link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.door__media {
+  aspect-ratio: var(--door-ratio, 4 / 3);
+  margin-bottom: clamp(0.9rem, 1.6vw, 1.25rem);
+}
+
+.door:hover .door__media img { transform: scale(1.03); }
+
+.door__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0 clamp(0.4rem, 1vw, 0.8rem) clamp(0.5rem, 1vw, 0.8rem);
+}
+
+.door__title {
+  margin: 0 0 0.6rem;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.3rem, 2.1vw, 1.65rem);
+  line-height: 1.18;
+  letter-spacing: -0.008em;
+  color: var(--ink-dark);
+  text-wrap: balance;
+}
+
+.door__line {
+  flex: 1;
+  margin: 0 0 1.1rem;
+  font-size: 0.9375rem;
+  line-height: 1.68;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+/* ---------- what the answer rules out ----------
+   Dimmed and left where it is, still a link, still readable if somebody
+   looks straight at it. A reader who says they have five minutes has not
+   asked for the rest of the writing to be hidden from them. */
+.door.is-dim {
+  opacity: 0.32;
+  filter: saturate(0.4);
+  transition:
+    opacity 640ms var(--ease),
+    filter 640ms var(--ease),
+    transform 520ms var(--ease),
+    box-shadow 520ms var(--ease);
+}
+
+.door.is-dim:hover,
+.door.is-dim:focus-within { opacity: 0.8; filter: saturate(0.9); }
+
+/* ---------- the one that is picked ---------- */
+.door.is-chosen {
+  border-color: var(--gold-soft);
+  box-shadow:
+    0 2px 3px rgba(33, 23, 17, 0.05),
+    0 26px 52px -22px rgba(142, 86, 36, 0.4);
+}
+
+/* the hand in the corner — the pinned note and the picked one are the same
+   gesture, so they are the same mark */
+.door__note {
+  position: absolute;
+  top: -0.55em;
+  right: clamp(0.75rem, 2vw, 1.5rem);
+  padding: 0.1em 0.55em;
+  background: var(--paper-raised);
+  font-size: 1.0625rem;
+  color: var(--gold);
+  transform: rotate(-2deg);
+}
+
+.door__note--picked { color: var(--ink-dark); }
+
+/* ---------- the two that aren't writing ---------- */
+
+.start-else {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem clamp(1rem, 2.4vw, 2rem);
+  margin-top: clamp(3rem, 6vw, 5rem);
+  padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  border-top: 1px solid var(--cream-hair);
+}
+
+.start-else__line {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.0625rem;
+  color: var(--ink-soft);
+}
+
+.start-else__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(1rem, 2.4vw, 2rem);
+  margin: 0;
+}
+
+.start-else__link {
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--cream-hair);
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-dark);
+  transition: color 420ms var(--ease), border-color 420ms var(--ease);
+}
+
+.start-else__link:hover { color: var(--amber); border-color: var(--amber); }
+
+.start__closing {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  text-align: center;
+}
+
+/* ==========================================================================
+   Breakpoints
+   ========================================================================== */
+
+/* One column, and the cards stand square. A tilt that is charming on a wide
+   table is a printing fault on a phone, where every card fills the screen
+   and the eye has a straight edge an inch away to compare it with. */
+@media (max-width: 760px) {
+  .start-deck { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .start-deck__column { gap: clamp(1.5rem, 5vw, 2rem); }
+  .start-deck__column:last-child {
+    margin-top: clamp(1.5rem, 5vw, 2rem);
+  }
+  .door { transform: none; }
+  .door:hover,
+  .door:focus-within { transform: translateY(-3px); }
+}
+
+@media (max-width: 520px) {
+  .start-ask__row { justify-content: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .door { transform: none; }
+  .door:hover,
+  .door:focus-within { transform: none; }
+}
+
+/* the reveal's slot — see pages/StartHere.jsx. It carries nothing but the
+   fade, so the card inside it is free to keep its tilt. */
+.start-deck__slot { display: flex; }
+.start-deck__slot > .door { width: 100%; }

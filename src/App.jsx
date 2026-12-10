@@ -7,7 +7,7 @@ import CopyNote from './components/CopyNote.jsx';
 import PageTransition from './components/PageTransition.jsx';
 
 import Home from './pages/Home.jsx';
-import SectionPage from './pages/SectionPage.jsx';
+import Stories from './pages/Stories.jsx';
 import Story from './pages/Story.jsx';
 import Poems from './pages/Poems.jsx';
 import Poem from './pages/Poem.jsx';
@@ -21,7 +21,6 @@ import { markEntered } from './lib/entrance.js';
 import { initMomentumScroll } from './lib/momentum.js';
 import { initQuoting } from './lib/quote.js';
 import { initLantern } from './lib/lantern.js';
-import { PAGES } from './content/site.js';
 
 export default function App() {
   const location = useLocation();
@@ -50,7 +49,7 @@ export default function App() {
             <>
               <Routes location={shown}>
                 <Route path="/" element={<Home />} />
-                <Route path="/stories" element={<SectionPage {...PAGES.stories} showStories />} />
+                <Route path="/stories" element={<Stories />} />
                 <Route path="/poems" element={<Poems />} />
                 <Route path="/poems/:slug" element={<Poem />} />
                 <Route path="/about" element={<About />} />
