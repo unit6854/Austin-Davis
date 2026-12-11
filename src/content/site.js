@@ -162,7 +162,6 @@ const MEANS = {
   'music-intertwined-with-love': 0.3,
   'specks-of-dust': 0.263,
   'streetlight-soliloquy': 0.146,
-  'the-battlefield-of-us': 0.333,
   'the-edge-of-a-cliff-or-the-bottom-of-the-sea': 0.393,
   'the-people-i-thought-would-be-here': 0.313,
   'the-things-i-didnt-understand': 0.245,
@@ -259,7 +258,6 @@ const FIRST_DOOR = STORIES.find(
 );
 
 import { STANZAS as STREETLIGHT_SOLILOQUY } from './writing/poems/streetlight-soliloquy.js';
-import { STANZAS as THE_BATTLEFIELD_OF_US } from './writing/poems/the-battlefield-of-us.js';
 import { STANZAS as THE_EDGE_OF_A_CLIFF } from './writing/poems/the-edge-of-a-cliff-or-the-bottom-of-the-sea.js';
 import { STANZAS as A_RECOLLECTION_OF_MY_HEART } from './writing/poems/a-recollection-of-my-heart.js';
 import { STANZAS as THOUGHTS_OF_THE_NIGHT } from './writing/poems/thoughts-of-the-night.js';
@@ -306,16 +304,6 @@ export const POEMS = [
     scene: picture('the-edge-of-a-cliff-or-the-bottom-of-the-sea', 'A clifftop path above the sea at sunset, waves breaking white on the rocks below and headlands running into the distance.'),
     date: '2011-07-20',
     stanzas: THE_EDGE_OF_A_CLIFF,
-  },
-  {
-    title: 'The Battlefield of Us',
-    slug: 'the-battlefield-of-us',
-    scene: picture(
-      'the-battlefield-of-us',
-      'A weathered bench at the edge of a field at dusk, a worn leather journal and a set of keys left on the seat, hills and a grey sky beyond.',
-    ),
-    date: null,
-    stanzas: THE_BATTLEFIELD_OF_US,
   },
   {
     title: 'Streetlight Soliloquy',

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Reveal from './Reveal.jsx';
 import { glideTo } from '../lib/momentum.js';
+import { revealWithin } from '../lib/reveal.js';
 import { useRotation } from '../lib/rotate.js';
 import { POEMS, STORIES, WORKS, formatDate } from '../content/site.js';
 import './Works.css';
@@ -105,13 +106,18 @@ export default function Works() {
       return;
     }
 
+    /* The cards that are left have just walked up the page to fill the gaps,
+       with no scroll to tell the reveal observer about it. See lib/reveal. */
+    revealWithin(headRef.current);
+
     const el = headRef.current;
-    if (!el) return;
+    if (el) {
+      const top = el.getBoundingClientRect().top;
+      if (top <= 72 || top >= window.innerHeight * 0.5) {
+        glideTo(Math.max(0, window.scrollY + top - 96));
+      }
+    }
 
-    const top = el.getBoundingClientRect().top;
-    if (top > 72 && top < window.innerHeight * 0.5) return;
-
-    glideTo(Math.max(0, window.scrollY + top - 96));
   }, [filter]);
 
   return (

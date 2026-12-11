@@ -288,4 +288,16 @@ a:focus-visible .read-trigger svg { transform: translateX(5px); }
 @media (max-width: 620px) {
   .works__grid { grid-template-columns: minmax(0, 1fr); }
   .works__head { align-items: flex-start; }
+
+  /* and the lead goes.
+
+     It is a recommendation, not a piece held back: every story it turns
+     through is also in the grid below. On a wide screen that reads as what
+     it is — one card given room above a wall of smaller ones. In a single
+     column it reads as a mistake, because the card directly under it is
+     the same story, the same photograph and the same words, printed twice.
+
+     The grid is the one that stays: it shows all three stories at once,
+     where the lead shows one and makes you wait nine seconds for the next. */
+  .lead { display: none; }
 }

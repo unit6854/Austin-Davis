@@ -762,6 +762,26 @@ input:disabled,
   opacity: 0.05;
   background-image: var(--noise);
   background-size: 190px 190px;
+
+  /* and it is given a layer of its own, which is not an optimisation.
+
+     The grain is a five per cent sheet over a page that also carries a
+     fixed navigation bar. The bar gets a compositor layer because it is
+     fixed; the grain overlaps it and is not on a layer of its own, so
+     Chrome folds the two together — and the fold loses the five per cent.
+     The grain came out at something closer to half strength inside the
+     bar's box and at its proper weight everywhere else, which draws a
+     translucent rectangle the width of the window and the height of the
+     bar, with four straight edges, travelling down the page as the bar
+     does. Over cream it reads as a dark box; over the dark at the foot of
+     a page it reads as a light one, and that is where it is easiest to
+     see. It is in the built site only: the development server lays the
+     page out differently and never shows it. Austin found it on a phone
+     on 10 December 2026.
+
+     Asking for the layer makes the grain composite as itself, at the
+     weight it is set to, over the whole window. */
+  will-change: opacity;
 }
 
 .lantern {
